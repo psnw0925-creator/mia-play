@@ -362,8 +362,22 @@ const Edit = {
   g: null,
   async load(id) { App.loading('編輯遊戲', '#/games'); try { const g = await api.call('adminGetGame', { gameId: id }); if (g.type === 'module') { toast('程式型小遊戲請到它自己的後台設定'); location.hash = '#/games'; return; } g.isNew = false; this.open(g); } catch (e) { App.fail(e, '編輯遊戲', '#/games'); } },
   open(g) { this.g = JSON.parse(JSON.stringify(g)); this.render(); },
+  renderExt() {
+    const g = this.g, c = g.config || {};
+    App.mount('心靈微光：' + g.title, `<div class="card"><h2>${esc(c.quizId)}・${esc(g.title)}</h2><p class="small muted">${esc(c.category || '')}・${esc(c.intro || '')}</p>
+      <p class="small" style="margin-top:6px">題目、插圖和結果都在心靈微光（<a href="${esc(c.url)}?quiz=${esc(c.quizId)}" target="_blank" rel="noopener">打開這一篇</a>）。這裡只能調整要不要出現在小時光大廳、開放和收起時間。</p>
+      <div class="row" style="margin-top:8px"><div class="f"><label for="e-st">開放時間</label><input id="e-st" type="datetime-local" class="in" value="${esc(String(g.startAt).slice(0, 16))}"></div><div class="f"><label for="e-en">收起時間</label><input id="e-en" type="datetime-local" class="in" value="${esc(String(g.endAt).slice(0, 16))}"></div></div>
+      <p class="small muted">時間要和心靈微光一致，不然會出現「小時光開了、心靈微光還沒開」的情形。</p>
+      <label class="sw2"><input type="checkbox" id="e-pub" ${g.published ? 'checked' : ''}> 出現在小時光大廳</label></div>
+      <div class="sticky"><span class="err" id="e-err" role="alert"></span><span style="margin-left:auto" class="acts"><a class="btn l" href="#/games">取消</a><button class="btn" data-save>儲存</button></span></div>`, '#/games');
+    $('[data-save]').addEventListener('click', async () => {
+      const st = $('#e-st').value, en = $('#e-en').value; if (!st || !en || en <= st) { $('#e-err').textContent = '收起時間要晚於開放時間'; return; }
+      try { await api.call('adminSaveGame', { game: { id: g.id, type: 'ext', title: g.title, startAt: st + ':00+08:00', endAt: en + ':00+08:00', published: $('#e-pub').checked } }); toast('已儲存'); location.hash = '#/games'; } catch (e) { $('#e-err').textContent = e.message; }
+    });
+  },
   render() {
     if (this.g.type === 'arcade') return this.renderArcade();
+    if (this.g.type === 'ext') return this.renderExt();
     const g = this.g, c = g.config, locked = (g.plays || 0) > 0;
     const res = g.type === 'quiz' ? Object.keys(c.results || {}) : [];
     const qHtml = c.questions.map((q, i) => {
@@ -474,7 +488,9 @@ async function pGame(id) {
   if (g.arcade) detail = arcadeCard(g.arcade);
   if (g.board) detail += `<div class="card"><h2>排行榜（${g.board.total} 人）</h2><div class="tw"><table><thead><tr><th>名次</th><th>玩家</th><th>成績</th><th>用時</th></tr></thead><tbody>${g.board.top.map(r => `<tr><td class="num">${r.rank}</td><td>${esc(r.name)}</td><td class="num">${g.board.max == null ? Number(r.score).toLocaleString('en-US') + ' 分' : r.score + '/' + g.board.max}</td><td class="num">${Math.round(r.timeMs / 1000)} 秒</td></tr>`).join('') || '<tr><td colspan="4" class="muted">還沒有人玩</td></tr>'}</tbody></table></div><p class="small muted" style="margin-top:6px">排行榜上的名字只顯示頭尾一個字</p></div>`;
   if (g.dist) { const tot = Object.values(g.dist).reduce((s, x) => s + x, 0) || 1; detail = `<div class="card"><h2>結果分布</h2><div class="bars">${Object.keys(g.config.results || {}).map(k => { const v = g.dist[k] || 0; return `<div class="bar"><span>${esc(g.config.results[k].title)}</span><span class="tr"><i style="width:${v / tot * 100}%;background:${esc(g.config.results[k].color || 'var(--pri)')}"></i></span><span class="num small">${v} 人次・${Math.round(v * 100 / tot)}%</span></div>`; }).join('')}</div></div>`; }
-  if (g.poll) detail = g.poll.map(q => `<div class="card"><h2>${esc(q.q)}（${q.total} 票）</h2><div class="bars">${q.options.map(o => `<div class="bar"><span>${esc(o.t)}</span><span class="tr"><i style="width:${o.pct}%"></i></span><span class="num small">${o.n} 票・${o.pct}%</span></div>`).join('')}</div></div>`).join('');
+  if (g.ext) detail += `<div class="k4"><div class="k"><span>從小時光點進去（認得是誰）</span><b>${g.ext.linked}</b></div><div class="k"><span>直接開心靈微光</span><b>${g.ext.plays - g.ext.linked}</b></div><div class="k"><span>平均用時</span><b>${g.ext.avgSec == null ? '–' : g.ext.avgSec + ' 秒'}</b></div><div class="k"><span>題目在</span><b style="font-size:15px"><a href="${esc(g.config.url)}?quiz=${esc(g.config.quizId)}" target="_blank" rel="noopener">心靈微光</a></b></div></div>`;
+  if (g.poll && g.ext) detail += g.poll.map(q => `<div class="card"><h2>${esc(q.q)}（${q.total} 人）</h2><div class="bars">${q.options.map(o => `<div class="bar"><span>${esc(o.t)}</span><span class="tr"><i style="width:${o.pct}%"></i></span><span class="num small">${o.n} 人・${o.pct}%</span></div>`).join('')}</div></div>`).join('');
+  else if (g.poll) detail = g.poll.map(q => `<div class="card"><h2>${esc(q.q)}（${q.total} 票）</h2><div class="bars">${q.options.map(o => `<div class="bar"><span>${esc(o.t)}</span><span class="tr"><i style="width:${o.pct}%"></i></span><span class="num small">${o.n} 票・${o.pct}%</span></div>`).join('')}</div></div>`).join('');
   App.mount(g.title, `<div class="k4"><div class="k"><span>狀態</span><b style="font-size:18px">${chip(g.status)}</b></div><div class="k"><span>遊玩次數</span><b>${g.plays || 0}</b></div><div class="k"><span>玩家人數</span><b>${g.players || 0}</b></div><div class="k"><span>分享次數</span><b>${g.shares || 0}</b></div></div>
     ${detail}<div class="two">${srcCard(a)}${heatCard(a)}</div>`, '#/games', `<a class="btn l" href="#/edit/${esc(g.id)}">編輯</a><a class="btn l" href="#/templates">範本庫</a>`);
 }
@@ -1174,9 +1190,12 @@ function bindMaint() {
 }
 async function pSettings() {
   App.loading('設定', '#/settings');
-  let d, mt; try { [d, mt] = await Promise.all([api.call('adminSettings'), api.call('adminMaint', {})]); } catch (e) { return App.fail(e, '設定', '#/settings'); }
+  let d, mt, xs; try { [d, mt, xs] = await Promise.all([api.call('adminSettings'), api.call('adminMaint', {}), api.call('adminExtStatus', {})]); } catch (e) { return App.fail(e, '設定', '#/settings'); }
   const s = d.settings, P = CFG.PLAY_URL;
-  App.mount('設定', `${maintCard(mt.maint)}<div class="card"><h2>客人看到的文字</h2>
+  const extC = `<div class="card"><h2>心靈微光串接<span class="r">${xs.keySet ? '<span class="chip c-open">金鑰已設定</span>' : '<span class="chip c-closed">還沒設定金鑰</span>'}</span></h2>
+    <p class="small">${xs.keySet ? (xs.lastAt ? '最近一次收到：' + esc(String(xs.lastAt).slice(5, 16).replace('T', ' ')) : '還沒收到任何紀錄') + `・今天 ${xs.today} 筆・總共 ${xs.total} 筆（其中 ${xs.linked} 筆是從小時光點進去、認得是誰）` : '請到互動網站 Apps Script 的「指令碼屬性」新增 EXT_KEY，並把同一串貼到心靈微光的 MIA_EXT_KEY（見部署步驟）。'}</p>
+    <p class="small muted">心靈微光：${esc(xs.site)}　50 篇在「遊戲清單」（類型「心靈微光」），每週一・三・五 00:00 開放、7 天後收起。</p></div>`;
+  App.mount('設定', `${maintCard(mt.maint)}${extC}<div class="card"><h2>客人看到的文字</h2>
       <div class="f"><label for="s1">訪客提醒</label><textarea id="s1">${esc(s.guestNotice || '')}</textarea></div>
       <div class="f"><label for="s2">資料說明（大廳最下方）</label><textarea id="s2">${esc(s.privacyNote || '')}</textarea></div>
       <button class="btn" data-save>儲存</button></div>

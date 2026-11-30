@@ -89,6 +89,11 @@ main{flex:1;padding:14px 0 36px}
 .cbars{display:flex;flex-direction:column;gap:6px}
 .cbars span{border-radius:8px;background:rgba(255,255,255,.1);border:1px solid rgba(232,207,150,.3);padding:5px 10px;font-size:13px}
 .cdots{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.xcard{align-items:stretch;text-align:left;cursor:default}.xcard .k,.xcard .t{text-align:center}
+.xrow{display:flex;align-items:center;gap:10px;width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(232,207,150,.3);border-radius:12px;padding:10px 12px;color:#F5EBDD;text-align:left;font:inherit;cursor:pointer;position:relative;z-index:1}
+.xrow b{display:block;font-size:14.5px}.xrow small{font-size:11.5px;opacity:.82}.xrow .go{margin-left:auto;flex:none;background:#F5EBDD;color:#2B2A28;font-weight:700;font-size:13px;border-radius:999px;padding:6px 14px}
+.xrow.done .go{background:transparent;color:#E8CF96;border:1px solid rgba(232,207,150,.5)}
+.xnext{border:1px dashed rgba(232,207,150,.35);border-radius:12px;padding:9px 12px;font-size:12.5px;opacity:.8;position:relative;z-index:1}
 .carc{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap}.carc svg{margin-right:4px}.carc span{border:1px solid rgba(232,207,150,.45);border-radius:999px;padding:4px 10px;font-size:12px;color:#E8CF96}
 .cdots b{width:32px;height:32px;border-radius:50%;border:1.5px solid #E8CF96;display:flex;align-items:center;justify-content:center;font-family:'Nunito',var(--sans);color:#E8CF96;font-size:13px}
 .cover .cta{align-self:center;margin-top:4px;background:#F5EBDD;color:#2B2A28;font-weight:700;font-size:14px;border-radius:999px;padding:8px 22px}
@@ -277,8 +282,8 @@ const Guest = { id() { let g = U.ls.get('miaplay.guest'); if (!g) { g = U.rid(16
 /* 先給畫面：手機記住上次看到的內容（只存在這支手機，依帳號分開），一打開先顯示，背景換成最新的 */
 const Snap = {
   key(n) { const u = Session.user(); return (IS_DEMO ? 'miaplay.demo.snap.' : 'miaplay.snap.') + n + '.' + ((u && (u.lineUserId || u.name)) || ('G' + Guest.id())); },
-  get(n) { try { const o = JSON.parse(U.ls.get(this.key(n)) || 'null'); return o && Date.now() - o.at < 7 * 864e5 && o.v === 'C-1.5.3-測試版 1' ? o.d : null; } catch (e) { return null; } },
-  set(n, d) { try { U.ls.set(this.key(n), JSON.stringify({ at: Date.now(), v: 'C-1.5.3-測試版 1', d })); } catch (e) { } }
+  get(n) { try { const o = JSON.parse(U.ls.get(this.key(n)) || 'null'); return o && Date.now() - o.at < 7 * 864e5 && o.v === 'C-1.6.0-測試版 1' ? o.d : null; } catch (e) { return null; } },
+  set(n, d) { try { U.ls.set(this.key(n), JSON.stringify({ at: Date.now(), v: 'C-1.6.0-測試版 1', d })); } catch (e) { } }
 };
 const Upd = {
   on() { return; /* 換頁時不顯示（時間太短反而混亂，2026.11.30） */ if (document.querySelector('.upd')) return; const x = document.createElement('div'); x.className = 'upd'; x.setAttribute('role', 'status'); x.innerHTML = '<svg class="sprout sm" width="20" height="20" viewBox="40 56 80 66" aria-hidden="true"><path class="stem" d="M80 116 C80 104 79 92 80 76" stroke="currentColor" stroke-width="7" fill="none" stroke-linecap="round"/><path class="leaf lf1" d="M79 100 C70 98 64 92 63 86 C71 86 77 91 79 100 Z" fill="currentColor"/><path class="leaf lf2" d="M81 94 C90 92 96 86 97 80 C89 80 83 85 81 94 Z" fill="currentColor"/><g class="bloom"><circle cx="80" cy="68" r="9" fill="#F4A6B8"/><circle cx="80" cy="68" r="4" fill="#F6D27A"/></g></svg>更新中'; document.body.appendChild(x); },
@@ -503,6 +508,21 @@ function coverCard(g, kicker, i) {
 /* 動手玩小遊戲：開獨立頁面，入口來源一起帶過去 */
 function arcadeHref(url) { const en = Entry.get(); return esc(url + '?from=' + encodeURIComponent(en.source || 'direct') + (en.ref ? '&ref=' + encodeURIComponent(en.ref) : '')); }
 const ARC_TANGYUAN = '<svg width="64" height="44" viewBox="0 0 64 44" aria-hidden="true"><path d="M6 20h52a26 22 0 0 1-52 0z" fill="#F3E3C8"/><path d="M6 20h52" stroke="#D8B26A" stroke-width="2"/><circle cx="22" cy="17" r="8" fill="#FFF8F0"/><circle cx="36" cy="15" r="8" fill="#FBD9D2"/><circle cx="46" cy="18" r="6.5" fill="#FFF8F0"/></svg>';
+/* 心靈微光（外站問答）：開放中的合成一張卡；點了先拿通行證再打開那一篇 */
+function extCard(x) {
+  if (!x || (!x.items.length && !x.next)) return '';
+  const wd = s => '日一二三四五六'[new Date(new Date(s).getTime() + 8 * 3600e3).getUTCDay()];
+  const rows = x.items.map(g => `<button type="button" class="xrow ${g.mine ? 'done' : ''}" data-ext="${esc(g.id)}"><span><b>${esc(g.title)}</b><small>${g.mine ? '已完成・結果「' + esc(g.mine.resultTitle) + '」' : esc(g.category) + '・剩 ' + U.daysLeft(g.endAt) + ' 天'}</small></span><span class="go">${g.mine ? '再讀一次' : '開始'}</span></button>`).join('');
+  const next = x.next ? `<div class="xnext"><b>${U.date(x.next.startAt)}（${wd(x.next.startAt)}）00:00 開放</b><br>${esc(x.next.title)}</div>` : '';
+  return `<section class="cover xcard" style="--c1:#2E3F6B;--c2:#24335A" aria-label="心靈微光，這週的小故事"><span class="k">心靈微光・給自己的三分鐘</span><span class="t" style="font-size:20px">這週的小故事</span>${rows || '<span class="s" style="text-align:center">這一篇剛收起來，下一篇很快就來</span>'}${next}</section>`;
+}
+function bindExt() {
+  $$('[data-ext]').forEach(b => b.addEventListener('click', async () => {
+    if (b.disabled) return; b.disabled = true; const en = Entry.get();
+    try { const r = await api.call('extTicket', { gameId: b.dataset.ext, source: en.source }); location.href = r.url; }
+    catch (e) { b.disabled = false; errToast(e); }
+  }));
+}
 function calTile(pn) {
   const c = pn.card || {};
   if (c.phase === 'before') return `<a class="calt" href="${esc(pn.url)}" aria-label="${esc(pn.title)}：即將開放，開放日 12 月 1 日，還有 ${c.startsIn} 天">
@@ -531,15 +551,15 @@ function renderLobby(d) {
   const guest = !d.user;
   const covers = d.open.map((g, i) => coverCard(g, i === 0 ? '本週' + g.typeName : '也在開放・' + g.typeName, i)).join('');
   const pins = (d.pinned || []).map(calTile).join('');
-  const none = !d.open.length ? `<section class="card"><h2>這週的遊戲準備中</h2><p class="muted small" style="margin-top:4px">${d.upcoming.length ? '下一款「' + esc(d.upcoming[0].title) + '」' + U.date(d.upcoming[0].startAt) + ' 開放。' : '新遊戲上架時，會在 Mia 的官方 LINE 通知你。'}</p></section>` : '';
+  const none = !d.open.length && !d.ext ? `<section class="card"><h2>這週的遊戲準備中</h2><p class="muted small" style="margin-top:4px">${d.upcoming.length ? '下一款「' + esc(d.upcoming[0].title) + '」' + U.date(d.upcoming[0].startAt) + ' 開放。' : '新遊戲上架時，會在 Mia 的官方 LINE 通知你。'}</p></section>` : '';
   const ill = d.theme && /^data:image\/(png|webp|jpeg);base64,/.test(d.theme.illustration || '') ? `<img class="ill" src="${d.theme.illustration}" alt="" aria-hidden="true">` : '';
   const html = `<div class="stack">${Maint.bar(d.maint)}
     ${guest ? `<div class="notice" role="note"><span>${esc(d.notice.guest)}</span><button data-login>用 LINE 帳號遊玩</button></div>` : ''}
-    ${ill}${pins}${covers}${none}
+    ${ill}${pins}${covers}${extCard(d.ext)}${none}
     ${d.upcoming.length && d.open.length ? `<p class="small muted" style="text-align:center">下週預告：${esc(d.upcoming[0].typeName)}「${esc(d.upcoming[0].title)}」${U.date(d.upcoming[0].startAt)} 開放</p>` : ''}
     ${d.past.length ? `<section class="card"><h2>過去的遊戲</h2><div class="list">${d.past.map(g => `<a class="li" href="#/g/${esc(g.id)}"><span class="t">${esc(g.title)}<small>${esc(g.week ? g.week + '・' : '')}已收起</small></span><span class="r">${g.mine ? (g.scored ? '最佳 ' : '結果 ') + bestText(g.mine, g.scored, g.max) : '沒玩過'}</span></a>`).join('')}</div></section>` : ''}
   </div>`;
-  Layout.mount(html, 'lobby', d.notice.privacy); Maint.bindBar();
+  Layout.mount(html, 'lobby', d.notice.privacy); Maint.bindBar(); bindExt();
 }
 function bestText(m, scored, max) {
   if (!m) return '';
@@ -556,6 +576,7 @@ async function pageGame(id, direct) {
   Theme.apply(g.theme);
   if (g.status !== 'open') return pageClosed(g);
   if (g.type === 'arcade' && g.url) { location.href = arcadeHref(g.url).replace(/&amp;/g, '&'); return; }
+  if (g.type === 'ext') { try { const r = await api.call('extTicket', { gameId: g.id, source: Entry.get().source }); location.href = r.url; } catch (e) { pageError(e); } return; }
   Play.g = g; Play.i = 0; Play.ans = []; Play.t0 = 0;
   /* 從大廳點封面卡：直接開始玩，不再多一個開始畫面 */
   const go = () => { history.replaceState(null, '', '#/g/' + encodeURIComponent(g.id)); Play.t0 = performance.now(); api.call('gameStart', { gameId: g.id }).catch(() => { }); renderQ(); };
