@@ -89,6 +89,7 @@ main{flex:1;padding:14px 0 36px}
 .cbars{display:flex;flex-direction:column;gap:6px}
 .cbars span{border-radius:8px;background:rgba(255,255,255,.1);border:1px solid rgba(232,207,150,.3);padding:5px 10px;font-size:13px}
 .cdots{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.carc{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap}.carc svg{margin-right:4px}.carc span{border:1px solid rgba(232,207,150,.45);border-radius:999px;padding:4px 10px;font-size:12px;color:#E8CF96}
 .cdots b{width:32px;height:32px;border-radius:50%;border:1.5px solid #E8CF96;display:flex;align-items:center;justify-content:center;font-family:'Nunito',var(--sans);color:#E8CF96;font-size:13px}
 .cover .cta{align-self:center;margin-top:4px;background:#F5EBDD;color:#2B2A28;font-weight:700;font-size:14px;border-radius:999px;padding:8px 22px}
 .cover:focus-visible,.calt:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
@@ -440,10 +441,15 @@ function coverCard(g, kicker, i) {
   if (m.kind === 'grid' && m.items && m.items.length) art = `<div class="cgrid">${m.items.map((x, j) => `<span style="background:${esc(/^#[0-9a-f]{3,8}$/i.test(x.c) ? x.c : MOTIF_C[j % 6])}">${esc(x.t)}</span>`).join('')}</div>`;
   else if (m.kind === 'bars' && m.items && m.items.length) art = `<div class="cbars">${m.items.map(x => `<span>${esc(x.t)}</span>`).join('')}</div>`;
   else if (m.kind === 'dots' && m.n) art = `<div class="cdots">${Array.from({ length: m.n }, (_, j) => `<b>${j + 1}</b>`).join('')}</div>`;
-  return `<a class="cover" href="#/g/${esc(g.id)}/play" style="--c1:${bg[0]};--c2:${bg[1]}" aria-label="${esc(g.title)}，${esc(g.typeName)}，${g.mine ? '再玩一次' : '開始玩'}">
+  else if (m.kind === 'arcade') art = `<div class="carc">${m.art === 'tangyuan' ? ARC_TANGYUAN : ''}${(m.badges || []).map(b => `<span>${esc(b)}</span>`).join('')}</div>`;
+  const href = g.type === 'arcade' && g.url ? arcadeHref(g.url) : `#/g/${esc(g.id)}/play`;
+  return `<a class="cover${g.type === 'arcade' ? ' arc' : ''}" href="${href}" style="--c1:${bg[0]};--c2:${bg[1]}" aria-label="${esc(g.title)}，${esc(g.typeName)}，${g.mine ? '再玩一次' : '開始玩'}">
     <span class="k">${esc(kicker)}・剩 ${U.daysLeft(g.endAt)} 天</span><span class="t">${esc(g.title)}</span>${g.intro ? `<span class="s">${esc(g.intro)}</span>` : ''}${art}
     <span class="cta">${g.mine ? '再玩一次' + (g.scored || g.mine.resultTitle ? '・' + esc(bestText(g.mine, g.scored, g.qCount)) : '') : '開始玩'}</span></a>`;
 }
+/* 動手玩小遊戲：開獨立頁面，入口來源一起帶過去 */
+function arcadeHref(url) { const en = Entry.get(); return esc(url + '?from=' + encodeURIComponent(en.source || 'direct') + (en.ref ? '&ref=' + encodeURIComponent(en.ref) : '')); }
+const ARC_TANGYUAN = '<svg width="64" height="44" viewBox="0 0 64 44" aria-hidden="true"><path d="M6 20h52a26 22 0 0 1-52 0z" fill="#F3E3C8"/><path d="M6 20h52" stroke="#D8B26A" stroke-width="2"/><circle cx="22" cy="17" r="8" fill="#FFF8F0"/><circle cx="36" cy="15" r="8" fill="#FBD9D2"/><circle cx="46" cy="18" r="6.5" fill="#FFF8F0"/></svg>';
 function calTile(pn) {
   const c = pn.card || {};
   if (c.phase === 'before') return `<a class="calt" href="${esc(pn.url)}" aria-label="${esc(pn.title)}：即將開放，開放日 12 月 1 日，還有 ${c.startsIn} 天">
@@ -452,11 +458,11 @@ function calTile(pn) {
     <span class="bd"><span class="num od"><small>開放日</small>12/1</span><span class="tx"><b>還有 ${c.startsIn} 天開放</b><span>${esc(pn.intro || '每天撕一頁，把 2026 收進玻璃罐')}</span><span class="go">先看看</span></span></span><span class="tear" aria-hidden="true"></span></a>`;
   const jan = c.phase === 'jan', day = jan ? 31 : (c.today || 1);
   const title = jan ? '31 頁都翻完了' : c.todayDone ? '今天這頁撕好了' : '今天這頁還沒撕';
-  const sub = jan ? '錯過的可以補撕到 1/31' : '倒數 ' + c.daysLeft + ' 天・罐子裡 ' + (c.torn || 0) + ' 顆糖';
+  const sub = jan ? '十二月的頁面都收進糖罐了' : '倒數 ' + c.daysLeft + ' 天・罐子裡 ' + (c.torn || 0) + ' 顆糖';
   return `<a class="calt" href="${esc(pn.url)}" aria-label="${esc(pn.title)}：${title}">
     <span class="rings" aria-hidden="true"><i></i><i></i></span>
     <span class="hdr"><span>${jan ? 'JAN 2027' : 'DEC 2026'}</span><span>${esc(pn.title.replace(/・.*$/, '').replace(/^\d{4}\s*/, '') || '最後 31 天')}</span></span>
-    <span class="bd"><span class="num">${jan ? '✓' : day}</span><span class="tx"><b>${title}</b><span>${esc(sub)}</span>${c.unread ? `<span class="envb">✉ ${c.unread} 則悄悄話</span>` : ''}<span class="go">${c.todayDone || jan ? '看我的糖罐' : '去撕今天'}</span></span></span>
+    <span class="bd"><span class="num">${jan ? '✓' : day}</span><span class="tx"><b>${title}</b><span>${esc(sub)}</span>${c.unread ? `<span class="envb">✉ ${c.unread} 則悄悄話</span>` : ''}${c.boxes ? `<span class="envb">🎁 還有 ${c.boxes} 個盲盒沒拆</span>` : ''}<span class="go">${c.todayDone || jan ? '看我的糖罐' : '去撕今天'}</span></span></span>
     <span class="tear" aria-hidden="true"></span></a>`;
 }
 
@@ -483,6 +489,7 @@ async function pageLobby() {
 }
 function bestText(m, scored, max) {
   if (!m) return '';
+  if (scored && (m.max == null || m.max === '') && !max) return Number(m.score).toLocaleString('en-US') + ' 分' + (m.rank ? '・第 ' + m.rank + ' 名' : '');
   if (scored) return m.score + '/' + (m.max || max) + (m.rank ? '・第 ' + m.rank + ' 名' : '');
   return m.resultTitle || '已完成';
 }
@@ -494,6 +501,7 @@ async function pageGame(id, direct) {
   let g; try { g = await api.call('gameGet', { gameId: id }); } catch (e) { return pageError(e); }
   Theme.apply(g.theme);
   if (g.status !== 'open') return pageClosed(g);
+  if (g.type === 'arcade' && g.url) { location.href = arcadeHref(g.url).replace(/&amp;/g, '&'); return; }
   Play.g = g; Play.i = 0; Play.ans = []; Play.t0 = 0;
   /* 從大廳點封面卡：直接開始玩，不再多一個開始畫面 */
   const go = () => { history.replaceState(null, '', '#/g/' + encodeURIComponent(g.id)); Play.t0 = performance.now(); api.call('gameStart', { gameId: g.id }).catch(() => { }); renderQ(); };
@@ -568,8 +576,8 @@ function renderResult() {
   const ag = $('[data-again]'); if (ag) ag.addEventListener('click', e => { e.preventDefault(); if (location.hash === '#/g/' + g.id) route(); else location.hash = '#/g/' + g.id; });
 }
 function boardRows(b) {
-  const rows = b.top.map(x => `<div class="bd ${x.me ? 'me' : ''}"><span class="n">${x.rank}</span><span>${esc(x.name)}${x.me ? '（你）' : ''}</span><span class="num">${x.score}/${b.max}・${U.sec(x.timeMs)}</span></div>`).join('');
-  const mine = b.mine && b.mine.rank > b.top.length ? `<div class="bd me"><span class="n">${b.mine.rank}</span><span>你</span><span class="num">${b.mine.score}/${b.max}・${U.sec(b.mine.timeMs)}</span></div>` : '';
+  const rows = b.top.map(x => `<div class="bd ${x.me ? 'me' : ''}"><span class="n">${x.rank}</span><span>${esc(x.name)}${x.me ? '（你）' : ''}</span><span class="num">${b.max == null ? Number(x.score).toLocaleString('en-US') + ' 分' : x.score + '/' + b.max + '・' + U.sec(x.timeMs)}</span></div>`).join('');
+  const mine = b.mine && b.mine.rank > b.top.length ? `<div class="bd me"><span class="n">${b.mine.rank}</span><span>你</span><span class="num">${b.max == null ? Number(b.mine.score).toLocaleString('en-US') + ' 分' : b.mine.score + '/' + b.max + '・' + U.sec(b.mine.timeMs)}</span></div>` : '';
   return `<div style="margin-top:6px">${rows}${mine}</div>` + (b.top.length ? '' : '<p class="small muted">還沒有人上榜</p>');
 }
 function pageClosed(g) {
@@ -656,7 +664,7 @@ async function pageMe() {
     <section class="card"><div class="sec-t"><h2>大廳主題</h2><a href="#/themes">換主題</a></div>
       <div style="display:flex;gap:10px;align-items:center;margin-top:6px"><span style="width:48px;height:48px;border-radius:12px;${Theme.swatch(d.theme)};border:1px solid rgba(0,0,0,.06)" aria-hidden="true"></span><span><b>${esc(d.theme.name)}</b><br><span class="small muted">已收集 ${d.themes.filter(t => t.own).length} 款</span></span></div></section>
     <section class="card"><h2>我的紀錄</h2>${s.fav ? `<p class="small muted">最常玩：${esc(s.fav)}・分享 ${s.shares} 次・邀請 ${s.invites} 位</p>` : ''}
-      <div class="list">${d.history.length ? d.history.map(h => `<a class="li" href="#/g/${esc(h.id)}"><span class="t">${esc(h.title)}<small>${esc(h.week ? h.week + '・' : '')}${esc(h.typeName)}</small></span><span class="r">${h.scored ? h.score + '/' + h.max + (h.rank ? '・第 ' + h.rank + ' 名' : '') : esc(h.resultTitle || '已完成')}</span></a>`).join('') : '<p class="small muted" style="padding:8px 0">還沒有紀錄，去大廳玩第一款吧</p>'}</div></section>
+      <div class="list">${d.history.length ? d.history.map(h => `<a class="li" href="#/g/${esc(h.id)}"><span class="t">${esc(h.title)}<small>${esc(h.week ? h.week + '・' : '')}${esc(h.typeName)}</small></span><span class="r">${h.scored ? bestText(h, true, h.max) : esc(h.resultTitle || '已完成')}</span></a>`).join('') : '<p class="small muted" style="padding:8px 0">還沒有紀錄，去大廳玩第一款吧</p>'}</div></section>
   </div>`;
   Layout.mount(html, 'me');
 }

@@ -159,6 +159,7 @@ const U = {
   dl(name, text, type) { const b = new Blob([text], { type: type || 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
 };
 const TYPES = { quiz: '測驗', trivia: '問答', poll: '心情投票' };
+const TYPE_NAME = Object.assign({ arcade: '動手玩小遊戲', module: '程式型小遊戲' }, TYPES);
 const COVERS = { navy: '深夜藍', plum: '梅子紫', forest: '森林綠', wine: '酒紅', teal: '湖水青', cocoa: '可可棕' };
 const COVER_BG = { navy: '#24314F', plum: '#4A2F45', forest: '#2E4A3E', wine: '#5A2A30', teal: '#1F4A52', cocoa: '#4A3528' };
 const ST = { open: ['開放中', 'c-open'], upcoming: ['排定上架', 'c-up'], ended: ['待結算', 'c-ended'], closed: ['已收起', 'c-closed'], draft: ['草稿', 'c-draft'] };
@@ -313,6 +314,8 @@ async function pGames() {
 
 /* ----- 編輯遊戲 ----- */
 function blankGame(type) {
+  const mon0 = nextMonday();
+  if (type === 'arcade') return { id: '', isNew: true, week: '', title: '', type, startAt: mon0 + 'T00:00:00+08:00', endAt: addDays(mon0, 7) + 'T00:00:00+08:00', published: false, notes: '', config: { intro: '', cover: '', badges: [] } };
   const q = type === 'quiz' ? { q: '', options: [{ t: '', r: 'r1' }, { t: '', r: 'r2' }, { t: '', r: 'r3' }, { t: '', r: 'r4' }] } : type === 'trivia' ? { q: '', options: ['', '', '', ''], answer: 0, explain: '' } : { q: '', options: ['', '', '', ''] };
   const cfg = { intro: '', questions: [q] };
   if (type === 'quiz') cfg.results = { r1: { title: '', text: '', color: '#6F8FC7' }, r2: { title: '', text: '', color: '#E39A5B' }, r3: { title: '', text: '', color: '#6FA582' }, r4: { title: '', text: '', color: '#9A86C8' } };
@@ -326,14 +329,16 @@ async function pNew() {
   const t = await modal('新增遊戲：選類型', `<div class="acts" style="flex-direction:column">
     <button class="btn l" data-t="quiz" style="justify-content:flex-start;min-height:56px;text-align:left;white-space:normal">測驗：每個選項對應一種結果，例如「你的療癒色彩」</button>
     <button class="btn l" data-t="trivia" style="justify-content:flex-start;min-height:56px;text-align:left;white-space:normal">問答：有正確答案，答對越多、越快排名越前</button>
-    <button class="btn l" data-t="poll" style="justify-content:flex-start;min-height:56px;text-align:left;white-space:normal">心情投票：選一個，看大家的比例</button></div>`, [{ l: '取消', v: null, c: 'l' }], bg => $$('[data-t]', bg).forEach(b => b.addEventListener('click', () => { bg.remove(); Edit.open(blankGame(b.dataset.t)); })));
+    <button class="btn l" data-t="poll" style="justify-content:flex-start;min-height:56px;text-align:left;white-space:normal">心情投票：選一個，看大家的比例</button>
+    <button class="btn l" data-t="arcade" style="justify-content:flex-start;min-height:56px;text-align:left;white-space:normal">動手玩小遊戲：遊戲是另外做好的程式檔，放在 GitHub 的 games 資料夾（例如湯圓入碗）</button></div>`, [{ l: '取消', v: null, c: 'l' }], bg => $$('[data-t]', bg).forEach(b => b.addEventListener('click', () => { bg.remove(); Edit.open(blankGame(b.dataset.t)); })));
   if (t === null && location.hash === '#/new') location.hash = '#/games';
 }
 const Edit = {
   g: null,
-  async load(id) { App.loading('編輯遊戲', '#/games'); try { const g = await api.call('adminGetGame', { gameId: id }); this.open(g); } catch (e) { App.fail(e, '編輯遊戲', '#/games'); } },
+  async load(id) { App.loading('編輯遊戲', '#/games'); try { const g = await api.call('adminGetGame', { gameId: id }); if (g.type === 'module') { toast('程式型小遊戲請到它自己的後台設定'); location.hash = '#/games'; return; } g.isNew = false; this.open(g); } catch (e) { App.fail(e, '編輯遊戲', '#/games'); } },
   open(g) { this.g = JSON.parse(JSON.stringify(g)); this.render(); },
   render() {
+    if (this.g.type === 'arcade') return this.renderArcade();
     const g = this.g, c = g.config, locked = (g.plays || 0) > 0;
     const res = g.type === 'quiz' ? Object.keys(c.results || {}) : [];
     const qHtml = c.questions.map((q, i) => {
@@ -365,6 +370,34 @@ const Edit = {
       <div class="card"><h2>給製作指令的補充（可不填）</h2><div class="f"><textarea id="e-notes" placeholder="例如：結果文字可以多一點畫面感">${esc(g.notes || '')}</textarea></div></div>
       <div class="sticky"><span class="err" id="e-err" role="alert"></span><span style="margin-left:auto" class="acts">${g.id && !locked ? '<button class="btn d" data-del>刪除</button>' : ''}<a class="btn l" href="#/games">取消</a><button class="btn" data-save>儲存</button></span></div>`, '#/games');
     this.bind();
+  },
+  renderArcade() {
+    const g = this.g, c = g.config || {}, isNew = !!g.isNew, a = g.arcade;
+    App.mount(isNew ? '新增動手玩小遊戲' : '編輯：' + (g.title || ''), `
+      <div class="card"><h2>基本資料</h2>
+        <div class="row"><div class="f" style="flex:2"><label for="e-title">遊戲名稱</label><input id="e-title" class="in" value="${esc(g.title)}" placeholder="例如：滾滾撲通！湯圓入碗"></div><div class="f"><label for="e-week">週次標示</label><input id="e-week" class="in" value="${esc(g.week || '')}" placeholder="例如：冬至週"></div><div class="f"><label>類型</label><input class="in" value="動手玩小遊戲" disabled></div></div>
+        <div class="row"><div class="f"><label for="e-id">遊戲 ID（也是資料夾名稱）</label><input id="e-id" class="in" value="${esc(g.id)}" ${isNew ? '' : 'disabled'} placeholder="例如：tangyuan-2026" autocapitalize="off" spellcheck="false"></div>
+          <div class="f" style="flex:2"><label>遊戲檔放在</label><input class="in" id="e-path" value="mia-play/games/${esc(g.id || '（遊戲ID）')}/index.html" disabled></div></div>
+        <p class="small muted" style="margin:-4px 0 10px">只能用小寫英文、數字和「-」；建立後就不能改。遊戲檔要上傳到 GitHub 的這個位置，大廳封面點下去才打得開。</p>
+        <div class="row"><div class="f"><label for="e-st">開放時間</label><input id="e-st" type="datetime-local" class="in" value="${esc(String(g.startAt).slice(0, 16))}"></div><div class="f"><label for="e-en">收起時間</label><input id="e-en" type="datetime-local" class="in" value="${esc(String(g.endAt).slice(0, 16))}"></div></div>
+        <div class="f"><label for="e-intro">大廳封面的一句話</label><textarea id="e-intro" placeholder="一兩句話告訴玩家怎麼玩">${esc(c.intro || '')}</textarea></div>
+        <div class="f"><label for="e-badges">封面小標籤（最多 3 個，用「、」分開）</label><input id="e-badges" class="in" value="${esc((c.badges || []).join('、'))}" placeholder="例如：3 關、每關 30 秒、冬至限定"></div>
+        <div class="f"><span class="lbl" id="cv-l">大廳封面底色</span><div class="cvs" role="radiogroup" aria-labelledby="cv-l">${[['', '自動輪流']].concat(Object.keys(COVERS).map(k => [k, COVERS[k]])).map(([k, n]) => `<label class="cv"><input type="radio" name="cv" value="${k}" ${(c.cover || '') === k ? 'checked' : ''}><span style="background:${k ? COVER_BG[k] : 'repeating-linear-gradient(135deg,#24314F 0 8px,#4A2F45 8px 16px,#2E4A3E 16px 24px)'}"></span>${n}</label>`).join('')}</div></div>
+        <label class="sw2"><input type="checkbox" id="e-pub" ${g.published ? 'checked' : ''}> 公開（到了開放時間就出現在大廳）</label></div>
+      ${c.kit ? `<div class="card"><h2>成績檢查與稱號</h2><p class="small">這款遊戲的稱號由後台重新計算（不只相信遊戲頁送來的）；分數不合理的場次只記錄、不進排行、不發稱號。收起時前 3 名拿到「冬至湯圓王」。</p>${a ? `<p class="small" style="margin-top:6px">目前「鏘鏘連擊王」門檻：<b>${a.comboTarget}</b>（${esc(a.comboNote)}，每小時重算）</p>` : ''}</div>` : ''}
+      <div class="card"><h2>備註（可不填）</h2><div class="f"><textarea id="e-notes">${esc(g.notes || '')}</textarea></div></div>
+      <div class="sticky"><span class="err" id="e-err" role="alert"></span><span style="margin-left:auto" class="acts">${!isNew && !(g.plays > 0) ? '<button class="btn d" data-del>刪除</button>' : ''}<a class="btn l" href="#/games">取消</a><button class="btn" data-save>儲存</button></span></div>`, '#/games');
+    const idEl = $('#e-id'); if (isNew) idEl.addEventListener('input', () => { $('#e-path').value = 'mia-play/games/' + (idEl.value.trim() || '（遊戲ID）') + '/index.html'; });
+    $('[data-save]').addEventListener('click', async () => {
+      g.title = $('#e-title').value.trim(); g.week = $('#e-week').value.trim(); if (isNew) g.id = idEl.value.trim();
+      const st = $('#e-st').value, en = $('#e-en').value; g.startAt = st ? st + ':00+08:00' : ''; g.endAt = en ? en + ':00+08:00' : '';
+      c.intro = $('#e-intro').value.trim(); c.badges = $('#e-badges').value.split(/[、,，]/).map(x => x.trim()).filter(Boolean).slice(0, 3); c.cover = ($('input[name=cv]:checked') || {}).value || '';
+      g.published = $('#e-pub').checked; g.notes = $('#e-notes').value; g.config = c;
+      const err = !g.title ? '請填遊戲名稱' : !/^[a-z0-9][a-z0-9-]{2,39}$/.test(g.id) ? '遊戲 ID 只能用小寫英文、數字和「-」，3–40 個字' : (!g.startAt || !g.endAt || g.endAt <= g.startAt) ? '收起時間要晚於開放時間' : '';
+      $('#e-err').textContent = err; if (err) return;
+      try { await api.call('adminSaveGame', { game: { id: g.id, isNew, week: g.week, title: g.title, type: 'arcade', startAt: g.startAt, endAt: g.endAt, published: g.published, notes: g.notes, config: c } }); toast('已儲存'); location.hash = '#/games'; } catch (e) { $('#e-err').textContent = e.message; }
+    });
+    const del = $('[data-del]'); if (del) del.addEventListener('click', async () => { const ok = await modal('刪除遊戲', '<p>確定刪除這款遊戲？GitHub 上的遊戲檔不會一起刪掉。</p>', [{ l: '取消', v: null, c: 'l' }, { l: '刪除', v: 1, c: 'd' }]); if (!ok) return; try { await api.call('adminDeleteGame', { gameId: g.id }); toast('已刪除'); location.hash = '#/games'; } catch (e) { errToast(e); } });
   },
   collect() {
     const g = this.g, c = g.config;
@@ -413,11 +446,21 @@ async function pGame(id) {
   App.loading('遊戲數據', '#/games');
   let g, a; try { [g, a] = await Promise.all([api.call('adminGetGame', { gameId: id }), api.call('adminAnalytics', { gameId: id })]); } catch (e) { return App.fail(e, '遊戲數據', '#/games'); }
   let detail = '';
-  if (g.board) detail = `<div class="card"><h2>排行榜（${g.board.total} 人）</h2><div class="tw"><table><thead><tr><th>名次</th><th>玩家</th><th>成績</th><th>用時</th></tr></thead><tbody>${g.board.top.map(r => `<tr><td class="num">${r.rank}</td><td>${esc(r.name)}</td><td class="num">${r.score}/${g.board.max}</td><td class="num">${Math.round(r.timeMs / 1000)} 秒</td></tr>`).join('') || '<tr><td colspan="4" class="muted">還沒有人玩</td></tr>'}</tbody></table></div><p class="small muted" style="margin-top:6px">排行榜上的名字只顯示頭尾一個字</p></div>`;
+  if (g.arcade) detail = arcadeCard(g.arcade);
+  if (g.board) detail += `<div class="card"><h2>排行榜（${g.board.total} 人）</h2><div class="tw"><table><thead><tr><th>名次</th><th>玩家</th><th>成績</th><th>用時</th></tr></thead><tbody>${g.board.top.map(r => `<tr><td class="num">${r.rank}</td><td>${esc(r.name)}</td><td class="num">${g.board.max == null ? Number(r.score).toLocaleString('en-US') + ' 分' : r.score + '/' + g.board.max}</td><td class="num">${Math.round(r.timeMs / 1000)} 秒</td></tr>`).join('') || '<tr><td colspan="4" class="muted">還沒有人玩</td></tr>'}</tbody></table></div><p class="small muted" style="margin-top:6px">排行榜上的名字只顯示頭尾一個字</p></div>`;
   if (g.dist) { const tot = Object.values(g.dist).reduce((s, x) => s + x, 0) || 1; detail = `<div class="card"><h2>結果分布</h2><div class="bars">${Object.keys(g.config.results || {}).map(k => { const v = g.dist[k] || 0; return `<div class="bar"><span>${esc(g.config.results[k].title)}</span><span class="tr"><i style="width:${v / tot * 100}%;background:${esc(g.config.results[k].color || 'var(--pri)')}"></i></span><span class="num small">${v} 人次・${Math.round(v * 100 / tot)}%</span></div>`; }).join('')}</div></div>`; }
   if (g.poll) detail = g.poll.map(q => `<div class="card"><h2>${esc(q.q)}（${q.total} 票）</h2><div class="bars">${q.options.map(o => `<div class="bar"><span>${esc(o.t)}</span><span class="tr"><i style="width:${o.pct}%"></i></span><span class="num small">${o.n} 票・${o.pct}%</span></div>`).join('')}</div></div>`).join('');
   App.mount(g.title, `<div class="k4"><div class="k"><span>狀態</span><b style="font-size:18px">${chip(g.status)}</b></div><div class="k"><span>遊玩次數</span><b>${g.plays || 0}</b></div><div class="k"><span>玩家人數</span><b>${g.players || 0}</b></div><div class="k"><span>分享次數</span><b>${g.shares || 0}</b></div></div>
     ${detail}<div class="two">${srcCard(a)}${heatCard(a)}</div>`, '#/games', `<a class="btn l" href="#/edit/${esc(g.id)}">編輯</a><a class="btn l" href="#/templates">範本庫</a>`);
+}
+
+function arcadeCard(a) {
+  const pct = v => v == null ? '–' : v + '%', n = v => v == null ? '–' : Number(v).toLocaleString('en-US');
+  const bars = a.pass.map((v, i) => `<div class="bar"><span>過第 ${i + 1} 關</span><span class="tr"><i style="width:${v || 0}%"></i></span><span class="num small">${pct(v)}</span></div>`).join('');
+  return `<div class="k4"><div class="k"><span>完成率（送出成績／按下開始）</span><b>${pct(a.completion)}</b></div><div class="k"><span>平均分</span><b>${n(a.avgScore)}</b></div><div class="k"><span>每人平均玩幾次</span><b>${a.perPlayer == null ? '–' : a.perPlayer}</b></div><div class="k"><span>鏘鏘連擊王門檻</span><b>${a.comboTarget}</b></div></div>
+    <div class="two"><div class="card"><h2>每一關的過關比例</h2><p class="small muted" style="margin-bottom:8px">調難度用：哪一關掉最多，就先調那一關</p><div class="bars">${bars}</div>
+      <p class="small muted" style="margin-top:8px">合理場次 ${a.valid}・${a.suspect ? '成績不合理（沒進排行）' + a.suspect + ' 場' : '沒有不合理的成績'}・${esc(a.comboNote)}</p></div>
+    <div class="card"><h2>稱號人數</h2><div class="tw"><table><tbody>${a.titles.map(t => `<tr><td>${esc(t.name)}</td><td class="num">${t.owners} 人</td></tr>`).join('') || '<tr><td class="muted">沒有設定稱號</td></tr>'}</tbody></table></div></div></div>`;
 }
 
 /* ================= 範本庫 ================= */
@@ -1138,34 +1181,34 @@ async function pCal(tab) {
 /* ----- 總覽 ----- */
 async function calOverview() {
   const o = await api.call('adminCalOverview');
-  const w = o.vis.self + o.vis.win + o.vis.wall || 1, pct = n => Math.round(n / w * 100);
+  const w = o.vis.self + o.vis.wall || 1, pct = n => Math.round(n / w * 100);
   calMount('overview', `
     ${o.preview ? `<div class="card" style="background:#FFF8E6;border-color:#EFD9A8"><b>預覽日期開啟中：${esc(o.preview)}</b><span class="small">只有管理員看到的是這一天，玩家照真實日期。到「設定」可以關掉。</span></div>` : ''}
-    <div class="k4"><div class="k"><span>今天（第 ${o.today || '—'} 頁）撕頁</span><b>${o.todayTorn}</b> 人</div><div class="k"><span>今天寫了紀錄</span><b>${o.todayWritten}</b> 人</div><div class="k"><span>參加的人</span><b>${o.players}</b> 人</div><div class="k"><span>等你回應</span><b>${o.waiting}</b> 則 <a class="small" href="#/cal/entries">去看</a></div></div>
+    <div class="k4"><div class="k"><span>今天（第 ${o.today || '—'} 頁）撕頁</span><b>${o.todayTorn}</b> 人</div><div class="k"><span>今天寫了紀錄</span><b>${o.todayWritten}</b> 人</div><div class="k"><span>參加的人</span><b>${o.players}</b> 人</div><div class="k"><span>心聲牆等你回應</span><b>${o.waiting}</b> 則 <a class="small" href="#/cal/entries">去看</a></div></div>
     <div class="two"><div class="card"><h2>寫了要給誰看<span class="r small muted">共 ${o.written} 篇・平均 ${o.avgChars} 字</span></h2>
-      <div class="bars">${[['只給自己', o.vis.self], ['開一扇小窗', o.vis.win], ['放上心聲牆', o.vis.wall]].map(([l, n]) => `<div class="bar"><span>${l}</span><span class="tr"><i style="width:${pct(n)}%"></i></span><span class="num">${n} 篇・${pct(n)}%</span></div>`).join('')}</div>
+      <div class="bars">${[['只給自己', o.vis.self], ['放上心聲牆', o.vis.wall]].map(([l, n]) => `<div class="bar"><span>${l}</span><span class="tr"><i style="width:${pct(n)}%"></i></span><span class="num">${n} 篇・${pct(n)}%</span></div>`).join('')}</div>
       <p class="small muted" style="margin-top:8px">「只給自己」的紀錄只算篇數和字數，內容不會出現在後台任何地方。</p></div>
-      <div class="card"><h2>心聲牆</h2><p>${o.wallOpen ? '<span class="chip c-open">開放中</span>' : '<span class="chip c-closed">休息中</span>'}　評估清單 <b>${o.review}</b> 篇</p><p class="small muted" style="margin-top:6px">到「心聲牆管理」放上去、收下或關閉整面牆。</p>
+      <div class="card"><h2>心聲牆</h2><p>${o.wallOpen ? '<span class="chip c-open">開放中</span>' : '<span class="chip c-closed">休息中</span>'}　評估清單 <b>${o.review}</b> 篇</p><p class="small muted" style="margin-top:6px">到「心聲牆管理」放上去、收下或關閉整面牆。</p>${o.boxesPending ? `<p class="small" style="margin-top:6px">還沒拆的盲盒 <b>${o.boxesPending}</b> 個（結果已經決定好，玩家點了才揭曉）</p>` : ''}
       <h2 style="margin-top:14px">連續 7 天都有撕</h2><p><b class="num">${o.streak7}</b> 人拿到「每天見」</p></div></div>
     <div class="card"><h2>每一頁的狀況</h2><div class="tw"><table><thead><tr><th>頁</th><th>問題</th><th>撕了</th><th>當天／補撕</th><th>有寫</th><th>平均字數</th></tr></thead><tbody>
       ${o.pages.map(p => `<tr${p.page === o.today ? ' style="background:#FFF7F2"' : ''}><td class="num">${p.page}</td><td>${esc(p.q)}</td><td class="num">${p.torn}</td><td class="num">${p.same}／${p.late}</td><td class="num">${p.written}</td><td class="num">${p.avg || '—'}</td></tr>`).join('')}</tbody></table></div></div>`);
 }
-/* ----- 大家的年末：小窗與心聲牆的紀錄，回貼紙和悄悄話 ----- */
+/* ----- 大家的年末：心聲牆的紀錄，回貼紙和悄悄話 ----- */
 async function calEntries(filter, page) {
   filter = filter || App.calF || 'waiting'; App.calF = filter; page = page != null ? page : (App.calP || '');
   const d = await api.call('adminCalEntries', { filter, page: page || undefined });
   const fb = (k, l) => `<button class="btn s ${filter === k ? '' : 'l'}" data-f="${k}" aria-pressed="${filter === k}">${l}</button>`;
   const card = e => `<div class="card ce" data-id="${esc(e.id)}">
     <div class="small muted">${calMD(e.date)}・第 ${e.page} 頁・${esc(e.q)}・${e.chars} 字</div>
-    <div class="acts" style="margin:6px 0">${e.vis === '放上心聲牆' ? `<span class="chip c-tag">心聲牆・${esc(e.wallStatus || '')}${e.stickerTotal ? '・貼紙 ' + e.stickerTotal : ''}</span>` : '<span class="chip c-up">開一扇小窗</span>'}${e.reports ? `<span class="chip" style="background:var(--badbg);color:var(--bad)">被回報 ${e.reports}</span>` : ''}${e.miaAt ? `<span class="chip c-open">已回應 ${calWhen(e.miaAt)}${e.read ? '・已讀' : ''}</span>` : ''}${e.playerSticker ? `<span class="chip c-star">對方回貼「${esc(e.playerSticker)}」</span>` : ''}</div>
+    <div class="acts" style="margin:6px 0">${e.vis === '放上心聲牆' ? `<span class="chip c-tag">心聲牆・${esc(e.wallStatus || '')}${e.stickerTotal ? '・貼紙 ' + e.stickerTotal : ''}</span>` : ''}${e.reports ? `<span class="chip" style="background:var(--badbg);color:var(--bad)">被回報 ${e.reports}</span>` : ''}${e.miaAt ? `<span class="chip c-open">已回應 ${calWhen(e.miaAt)}${e.read ? '・已讀' : ''}</span>` : ''}${e.playerSticker ? `<span class="chip c-star">對方回貼「${esc(e.playerSticker)}」</span>` : ''}</div>
     <p style="white-space:pre-wrap;font-size:15px;line-height:1.8">${esc(e.content)}</p>
     <div class="stks" role="radiogroup" aria-label="選一張貼紙">${d.stickers.map(s => `<button class="stkb ${e.miaSticker === s ? 'on' : ''}" data-s="${esc(s)}" aria-pressed="${e.miaSticker === s}">${esc(s)}</button>`).join('')}</div>
     <div class="f" style="margin:8px 0 6px"><label>悄悄話（60 字內，署名 — Mia）</label><input class="in wh" maxlength="60" value="${esc(e.miaWhisper)}" placeholder="可以只貼貼紙，不一定要寫"><span class="small muted"><span class="cnt">${Array.from(e.miaWhisper || '').length}</span> / 60</span></div>
     <div class="acts"><button class="btn s l" disabled title="需要設定 AI 金鑰後才會開啟">幫我想 3 句・尚未開啟</button><span style="flex:1"></span>
       ${e.vis === '放上心聲牆' && e.wallStatus === '顯示中' ? '<button class="btn s d" data-down>從牆上收下</button>' : ''}<button class="btn s" data-send>${e.miaAt ? '更新回應' : '送出'}</button></div></div>`;
-  calMount('entries', `<div class="card" style="padding:12px 14px"><div class="acts" style="align-items:center">${fb('waiting', '還沒回應')}${fb('all', '全部')}${fb('window', '只看小窗')}${fb('wall', '只看心聲牆')}
+  calMount('entries', `<div class="card" style="padding:12px 14px"><div class="acts" style="align-items:center">${fb('waiting', '還沒回應')}${fb('all', '全部')}${fb('wall', '只看心聲牆')}
       <label class="small muted" style="margin-left:auto" for="pgsel">頁數</label><select id="pgsel" class="in" style="width:auto;min-height:34px"><option value="">全部</option>${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}" ${+page === i + 1 ? 'selected' : ''}>第 ${i + 1} 頁</option>`).join('')}</select></div>
-      <p class="small muted" style="margin-top:8px">這裡只有「開一扇小窗」和「放上心聲牆」的紀錄；「只給自己」不會出現。送出後對方的糖罐會出現小信封，心聲牆上只有作者本人看得到「Mia 回應了」。</p></div>
+      <p class="small muted" style="margin-top:8px">這裡只有「放上心聲牆」的紀錄；「只給自己」不會出現。送出後對方的糖罐會出現小信封，心聲牆上只有作者本人看得到「Mia 回應了」。</p></div>
     ${d.items.length ? d.items.map(card).join('') : `<div class="card muted">${filter === 'waiting' ? '目前沒有等你回應的紀錄。' : '這裡還沒有紀錄。'}</div>`}`);
   $$('[data-f]').forEach(b => b.addEventListener('click', () => { App.loading('年末撕日曆', '#/cal'); calEntries(b.dataset.f).catch(e => App.fail(e)); }));
   $('#pgsel').addEventListener('change', e => { App.calP = e.target.value; calEntries(filter, e.target.value).catch(er => App.fail(er)); });
@@ -1189,10 +1232,9 @@ async function calWall(op, extra) {
   calMount('wall', `
     <div class="card"><h2>心聲牆：${d.open ? '<span class="chip c-open">開放中</span>' : '<span class="chip c-closed">休息中</span>'}<span class="r">${d.open ? '<button class="btn s d" data-wall="close">把整面牆關起來</button>' : '<button class="btn s" data-wall="open">重新打開</button>'}</span></h2>
       <p class="small muted">目前牆上 ${d.showing} 篇。關起來時大家會看到「心聲牆暫時休息中」，已上牆的內容不會刪。</p></div>
-    <div class="card"><h2>評估清單 ${d.review.length}<span class="r small muted">按了「再放一次試試」或冷靜期中的貼文</span></h2>${d.review.map(x => item(x, B('approve', '放上去', '') + B('reject', '先不放') + B('ban', '停止這個帳號上牆', 'd'))).join('') || '<p class="muted small">沒有要評估的貼文。</p>'}</div>
+    <div class="card"><h2>評估清單 ${d.review.length}<span class="r small muted">按了「再放一次試試」的貼文</span></h2>${d.review.map(x => item(x, B('approve', '放上去', '') + B('reject', '先不放') + B('ban', '停止這個帳號上牆', 'd'))).join('') || '<p class="muted small">沒有要評估的貼文。</p>'}</div>
     <div class="card"><h2>被回報的貼文 ${d.reported.length}<span class="r small muted">被回報 3 次會自動收下</span></h2>${d.reported.map(x => item(x, (x.wallStatus === '顯示中' ? B('takeDown', '收下', 'd') : B('restore', '放回牆上') + B('keepDown', '維持收下')) + B('ban', '停止這個帳號上牆', 'd') + '<button class="btn s g" data-word>把這個說法加入字庫</button>')).join('') || '<p class="muted small">沒有被回報的貼文。</p>'}</div>
-    <div class="two"><div class="card"><h2>冷靜期 ${d.cooling.length}</h2><p class="small muted">7 天內被攔下 3 次會進入 14 天冷靜期，這段時間放上心聲牆會先進評估清單。</p>${d.cooling.map(p => `<div class="acts" style="align-items:center;margin-top:6px"><span>${esc(p.who)}・到 ${calWhen(p.until)}</span><button class="btn s l" data-uncool="${esc(p.key)}">解除</button></div>`).join('')}</div>
-      <div class="card"><h2>停止上牆 ${d.banned.length}</h2><p class="small muted">停止後這個帳號只能選「只給自己」或「開一扇小窗」，可以隨時恢復。</p>${d.banned.map(p => `<div class="acts" style="align-items:center;margin-top:6px"><span>${esc(p.who)}</span><button class="btn s l" data-unban="${esc(p.key)}">恢復上牆</button></div>`).join('')}</div></div>
+    <div class="card"><h2>停止上牆 ${d.banned.length}</h2><p class="small muted">只有你手動按才會停。停止後這個帳號只能選「只給自己」，可以隨時恢復。</p>${d.banned.map(p => `<div class="acts" style="align-items:center;margin-top:6px"><span>${esc(p.who)}</span><button class="btn s l" data-unban="${esc(p.key)}">恢復上牆</button></div>`).join('')}</div>
     <div class="card"><h2>自動檢查與字庫</h2><p class="small muted">電話、LINE ID、網址等個資格式是內建的；下面可以自己加詞，同音、注音、拆字的寫法會一起擋。</p>
       <div class="acts" style="margin:8px 0">${w.builtin.map(b => `<span class="chip c-tag">${esc(b.name)} 內建 ${b.count}</span>`).join('')}</div>
       <div class="row"><div class="f"><label for="nw">新增字詞</label><input id="nw" class="in" maxlength="30" placeholder="例如：團購"></div><div class="f"><label for="nc">分類</label><select id="nc" class="in">${Object.keys(w.cats).map(k => `<option value="${k}">${esc(w.cats[k])}</option>`).join('')}</select></div><div class="f" style="flex:0;justify-content:flex-end"><button class="btn" data-addw>加入</button></div></div>
@@ -1210,7 +1252,6 @@ async function calWall(op, extra) {
     const r = await modal('把這個說法加入字庫', `<div class="f"><label for="aw">字詞</label><input id="aw" class="in" maxlength="30"></div><div class="f"><label for="ac">分類</label><select id="ac" class="in">${Object.keys(w.cats).map(k => `<option value="${k}">${esc(w.cats[k])}</option>`).join('')}</select></div>`, [{ l: '取消', v: null, c: 'l' }, { l: '加入並收下', v: bg => ({ word: $('#aw', bg).value.trim(), category: $('#ac', bg).value }) }]);
     if (!r || !r.word) return; again('takeDown', { entryId: b.closest('.wi').dataset.id, addWord: r, reason: '加入字庫：' + r.word });
   }));
-  $$('[data-uncool]').forEach(b => b.addEventListener('click', () => again('uncool', { key: b.dataset.uncool })));
   $$('[data-unban]').forEach(b => b.addEventListener('click', () => again('unban', { key: b.dataset.unban })));
   $('[data-addw]').addEventListener('click', async () => { const word = $('#nw').value.trim(); if (!word) return; try { await api.call('adminCalWords', { op: 'add', word, category: $('#nc').value }); toast('已加入字庫'); again(); } catch (e) { errToast(e); } });
   $$('[data-rmw]').forEach(b => b.addEventListener('click', async () => { try { await api.call('adminCalWords', { op: 'remove', id: b.dataset.rmw }); again(); } catch (e) { errToast(e); } }));
@@ -1261,15 +1302,16 @@ async function calSettings() {
   calMount('settings', `
     <div class="card"><h2>盲盒機率<span class="r small" id="psum"></span></h2><div class="row">${P.map(([k, l]) => `<div class="f"><label for="p-${k}">${l}</label><input id="p-${k}" class="in pr" type="number" min="0" max="100" step="0.5" value="${pr[k] != null ? pr[k] : d.def.prob[k]}"></div>`).join('')}</div>
       <div class="row"><div class="f"><label for="mc">折抵券每月上限（張）</label><input id="mc" class="in" type="number" min="0" value="${s.monthCap}"></div><div class="f"><label for="nt">負面字詞幾個以上就建議留給自己</label><input id="nt" class="in" type="number" min="1" value="${s.negThreshold}"></div></div>
+      <div class="f"><label for="ts">撕頁的速度</label><select id="ts" class="in">${[[1, '慢慢撕（預設：裂開約 1.2 秒、飄落約 1.8 秒）'], [0.75, '稍快一點'], [0.5, '快（原本的速度）'], [1.3, '更慢']].map(([v, l]) => `<option value="${v}" ${Math.abs((+s.tearSpeed || 1) - v) < .01 ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
       <div class="acts"><button class="btn" data-sv>儲存</button><button class="btn l" data-def>恢復預設（40／45／12／2／1）</button></div></div>
     <div class="card"><h2>預覽日期（只有管理員看得到）</h2><p class="small muted">想先看看 12/20 或 1 月的畫面，可以把自己的日期換過去，玩家不受影響。測試完記得關掉，並清除自己的測試紀錄。</p>
       <div class="row"><div class="f"><label for="pv">預覽成這一天</label><input id="pv" type="date" class="in" min="2026-12-01" max="2027-01-31" value="${esc(s.previewDate || '')}"></div><div class="f" style="flex:0;justify-content:flex-end"><div class="acts"><button class="btn" data-pv>套用</button><button class="btn l" data-pvoff>關掉預覽</button></div></div></div>
       <button class="btn d s" data-clear>清除我自己的測試紀錄</button></div>
-    <div class="card"><h2>期間</h2><p class="small">12/1 開始每天一頁；1/1–1/31 只能補撕；2/1 起糖罐封存，7/1 再打開。期間是固定的，不需要設定。</p></div>`);
+    <div class="card"><h2>期間</h2><p class="small">12/1 開始每天一頁；十二月的頁面只能在十二月內補撕（補撕沒有盲盒）；1/1 起十二月的頁面可以看、可以改，不能再撕；2/1 起糖罐封存、心聲牆收起來，7/1 再打開。期間是固定的，不需要設定。</p></div>`);
   const sum = () => { const t = P.reduce((a, [k]) => a + (+$('#p-' + k).value || 0), 0); $('#psum').innerHTML = Math.abs(t - 100) < .01 ? `<span class="okt">合計 100%</span>` : `<span class="err">合計 ${Math.round(t * 100) / 100}%，要剛好 100%</span>`; };
   $$('.pr').forEach(i => i.addEventListener('input', sum)); sum();
   $('[data-def]').addEventListener('click', () => { P.forEach(([k]) => { $('#p-' + k).value = d.def.prob[k]; }); sum(); });
-  $('[data-sv]').addEventListener('click', async () => { const prob = {}; P.forEach(([k]) => { prob[k] = +$('#p-' + k).value || 0; }); try { await api.call('adminCalSettings', { save: { prob, monthCap: +$('#mc').value, negThreshold: +$('#nt').value } }); toast('已儲存'); } catch (e) { errToast(e); } });
+  $('[data-sv]').addEventListener('click', async () => { const prob = {}; P.forEach(([k]) => { prob[k] = +$('#p-' + k).value || 0; }); try { await api.call('adminCalSettings', { save: { prob, monthCap: +$('#mc').value, negThreshold: +$('#nt').value, tearSpeed: +$('#ts').value } }); toast('已儲存'); } catch (e) { errToast(e); } });
   $('[data-pv]').addEventListener('click', async () => { try { await api.call('adminCalSettings', { save: { previewDate: $('#pv').value } }); toast('已套用，打開撕日曆就是這一天'); } catch (e) { errToast(e); } });
   $('[data-pvoff]').addEventListener('click', async () => { try { await api.call('adminCalSettings', { save: { previewDate: '' } }); $('#pv').value = ''; toast('已關掉預覽'); } catch (e) { errToast(e); } });
   $('[data-clear]').addEventListener('click', async () => { if (!(await modal('清除我自己的測試紀錄', '<p>會刪掉你這個管理員帳號在撕日曆裡的紀錄和抽到的折抵券，玩家的紀錄不受影響。</p>', [{ l: '取消', v: null, c: 'l' }, { l: '清除', v: 1, c: 'd' }]))) return; try { const r = await api.call('adminCalClearMine', {}); toast('已清除 ' + r.removed + ' 筆'); } catch (e) { errToast(e); } });
