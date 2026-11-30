@@ -282,8 +282,8 @@ const Guest = { id() { let g = U.ls.get('miaplay.guest'); if (!g) { g = U.rid(16
 /* 先給畫面：手機記住上次看到的內容（只存在這支手機，依帳號分開），一打開先顯示，背景換成最新的 */
 const Snap = {
   key(n) { const u = Session.user(); return (IS_DEMO ? 'miaplay.demo.snap.' : 'miaplay.snap.') + n + '.' + ((u && (u.lineUserId || u.name)) || ('G' + Guest.id())); },
-  get(n) { try { const o = JSON.parse(U.ls.get(this.key(n)) || 'null'); return o && Date.now() - o.at < 7 * 864e5 && o.v === 'C-1.6.1-測試版 1' ? o.d : null; } catch (e) { return null; } },
-  set(n, d) { try { U.ls.set(this.key(n), JSON.stringify({ at: Date.now(), v: 'C-1.6.1-測試版 1', d })); } catch (e) { } }
+  get(n) { try { const o = JSON.parse(U.ls.get(this.key(n)) || 'null'); return o && Date.now() - o.at < 7 * 864e5 && o.v === 'C-1.6.3-測試版 1' ? o.d : null; } catch (e) { return null; } },
+  set(n, d) { try { U.ls.set(this.key(n), JSON.stringify({ at: Date.now(), v: 'C-1.6.3-測試版 1', d })); } catch (e) { } }
 };
 const Upd = {
   on() { return; /* 換頁時不顯示（時間太短反而混亂，2026.11.30） */ if (document.querySelector('.upd')) return; const x = document.createElement('div'); x.className = 'upd'; x.setAttribute('role', 'status'); x.innerHTML = '<svg class="sprout sm" width="20" height="20" viewBox="40 56 80 66" aria-hidden="true"><path class="stem" d="M80 116 C80 104 79 92 80 76" stroke="currentColor" stroke-width="7" fill="none" stroke-linecap="round"/><path class="leaf lf1" d="M79 100 C70 98 64 92 63 86 C71 86 77 91 79 100 Z" fill="currentColor"/><path class="leaf lf2" d="M81 94 C90 92 96 86 97 80 C89 80 83 85 81 94 Z" fill="currentColor"/><g class="bloom"><circle cx="80" cy="68" r="9" fill="#F4A6B8"/><circle cx="80" cy="68" r="4" fill="#F6D27A"/></g></svg>更新中'; document.body.appendChild(x); },
@@ -378,11 +378,12 @@ const api = {
     try {
       if (IS_DEMO) return await MOCK.call(action, data, token).catch(e => { throw new ApiError(e.code || 'INTERNAL', e.message, e.data); });
       if (!/^https:\/\//.test(CFG.PLAY_GAS_URL || '')) throw new ApiError('CONFIG', '網站還沒設定完成（PLAY_GAS_URL）');
-      const res = await fetch(CFG.PLAY_GAS_URL, { method: 'POST', redirect: 'follow', body: JSON.stringify({ action, token, data }) });
+      const res = await fetch(CFG.PLAY_GAS_URL, { method: 'POST', redirect: 'follow', keepalive: !!(opts && opts.keepalive), body: JSON.stringify({ action, token, data }) });
       const j = await res.json();
       if (!j.ok) throw new ApiError(j.error && j.error.code || 'INTERNAL', j.error && j.error.message, j.error && j.error.data);
       return j.data;
     } catch (e) {
+      if (opts && opts.quiet) throw e instanceof ApiError ? e : new ApiError('INTERNAL', '無法連線，請稍後再試');
       if (!(e instanceof ApiError)) { if (navigator.onLine !== false && !IS_DEMO) Maint.show(null, true); e = new ApiError('INTERNAL', '無法連線，請稍後再試'); }
       if (e.code === 'MAINTENANCE') Maint.show(e.data || {});
       if (e.code === 'BLOCKED') Maint.blocked();
@@ -516,9 +517,21 @@ function extCard(x) {
   const next = x.next ? `<div class="xnext"><b>${U.date(x.next.startAt)}（${wd(x.next.startAt)}）00:00 開放</b><br>${esc(x.next.title)}</div>` : '';
   return `<section class="cover xcard" style="--c1:#2E3F6B;--c2:#24335A" aria-label="心靈微光，這週的小故事"><span class="k">心靈微光・給自己的三分鐘</span><span class="t" style="font-size:20px">這週的小故事</span>${rows || '<span class="s" style="text-align:center">這一篇剛收起來，下一篇很快就來</span>'}${next}</section>`;
 }
+/* 大廳回來的通行證（只在這次打開網站時用；手機記住的舊畫面不算） */
+const ExtGo = {};
+function keepExt(d) { ((d && d.ext && d.ext.items) || []).forEach(g => { if (g.go && g.goExp) ExtGo[g.id] = { url: g.go, exp: g.goExp }; }); }
+/* 每週遊戲：大廳一出現就先在背景拿好題目，點下去直接開始 */
+const Pre = {
+  m: {},
+  load(id) { const x = this.m[id]; if (x && Date.now() - x.at < 3 * 60e3) return x.p; const p = api.call('gameGet', { gameId: id }, { quiet: true }); p.catch(() => { delete this.m[id]; }); this.m[id] = { at: Date.now(), p }; return p; },
+  take(id) { const x = this.m[id]; delete this.m[id]; return x && Date.now() - x.at < 3 * 60e3 ? x.p : null; }
+};
+function preGames(d) { const go = () => { ((d && d.open) || []).filter(g => g.type !== 'arcade').slice(0, 3).forEach(g => Pre.load(g.id)); if (!Snap.get('me')) api.call('me', {}, { quiet: true }).then(m => { if (!Snap.get('me')) Snap.set('me', m); }).catch(() => { }); }; if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 1500 }); else setTimeout(go, 300); }
 function bindExt() {
   $$('[data-ext]').forEach(b => b.addEventListener('click', async () => {
     if (b.disabled) return; b.disabled = true; const en = Entry.get();
+    const pre = ExtGo[b.dataset.ext];
+    if (pre && pre.exp - Date.now() > 20 * 60e3) { api.call('extStart', { gameId: b.dataset.ext, source: en.source }, { keepalive: true, quiet: true }).catch(() => { }); location.href = pre.url; return; }
     try { const r = await api.call('extTicket', { gameId: b.dataset.ext, source: en.source }); location.href = r.url; }
     catch (e) { b.disabled = false; errToast(e); }
   }));
@@ -542,11 +555,13 @@ function calTile(pn) {
 async function pageLobby() {
   const d = await withSnap('lobby', 'lobby', renderLobby, '');
   if (!d) return;
+  keepExt(d); preGames(d);
   if (d.merged && d.merged.plays) toast('已把這支手機的 ' + d.merged.plays + ' 次遊玩紀錄併入你的帳號');
   else if (U.ss.get('miaplay.justLogin')) toast('已用 LINE 帳號遊玩，紀錄會保存在你的帳號');
   U.ss.del('miaplay.justLogin');
 }
 function renderLobby(d) {
+  if (ThemeSw.pending && Theme.cur && Theme.cur.id === ThemeSw.pending) d.theme = Theme.cur;
   Theme.apply(d.theme);
   const guest = !d.user;
   const covers = d.open.map((g, i) => coverCard(g, i === 0 ? '本週' + g.typeName : '也在開放・' + g.typeName, i)).join('');
@@ -571,8 +586,9 @@ function bestText(m, scored, max) {
 /* ---------- 遊戲 ---------- */
 const Play = { g: null, i: 0, ans: [], t0: 0 };
 async function pageGame(id, direct) {
-  Layout.loading('');
-  let g; try { g = await api.call('gameGet', { gameId: id }); } catch (e) { return pageError(e); }
+  const pre = Pre.take(id);
+  if (!pre) Layout.loading('');
+  let g; try { g = await (pre || api.call('gameGet', { gameId: id })); } catch (e) { if (pre) { try { g = await api.call('gameGet', { gameId: id }); } catch (e2) { return pageError(e2); } } else return pageError(e); }
   Theme.apply(g.theme);
   if (g.status !== 'open') return pageClosed(g);
   if (g.type === 'arcade' && g.url) { location.href = arcadeHref(g.url).replace(/&amp;/g, '&'); return; }
@@ -724,7 +740,7 @@ function wrap(x, s, cx, y, max, lh) { let line = '', lines = []; for (const ch o
 /* ---------- 我的成就 ---------- */
 async function pageMe() { await withSnap('me', 'me', renderMe, 'me'); }
 function renderMe(d) {
-  Theme.apply(d.theme);
+  ThemeSw.fix(d); Theme.apply(d.theme);
   const s = d.stats, own = d.titles.filter(t => t.own).length;
   const next = d.themes.filter(t => t.redeemable).sort((a, b) => a.price - b.price)[0];
   const goal = next ? next.price : 10, pts = s.points, on = Math.min(10, Math.round(Math.min(pts, goal) / goal * 10));
@@ -744,10 +760,15 @@ function renderMe(d) {
 }
 
 /* ---------- 換主題 ---------- */
-async function pageThemes() {
-  Layout.loading('me');
-  let d; try { d = await api.call('me', {}); } catch (e) { return pageError(e); }
-  Theme.apply(d.theme);
+/* 換主題先在手機上換好，後端在背景存（存失敗才換回來）；畫面用「我的成就」記住的資料先顯示 */
+const ThemeSw = {
+  pending: null,
+  fix(d) { if (!d || !this.pending) return d; const t = (d.themes || []).find(x => x.id === this.pending); if (t) { d.themes.forEach(x => { x.current = x.id === t.id; }); d.theme = t; } else if (d.theme && Theme.cur && Theme.cur.id === this.pending) d.theme = Theme.cur; return d; },
+  remember(d) { Snap.set('me', d); const L = Snap.get('lobby'); if (L) { L.theme = d.theme; Snap.set('lobby', L); } }
+};
+async function pageThemes() { await withSnap('me', 'me', renderThemes, 'me'); }
+function renderThemes(d) {
+  ThemeSw.fix(d); Theme.apply(d.theme);
   const tile = t => {
     const c = t.colors || {}, lock = !t.own;
     return `<button class="tc ${t.current ? 'cur' : ''} ${lock ? 'lock' : ''}" ${lock ? 'data-lock' : `data-use="${esc(t.id)}"`} data-id="${esc(t.id)}" aria-label="${esc(t.name)}${t.current ? '，使用中' : lock ? '，未解鎖' : ''}">
@@ -760,14 +781,30 @@ async function pageThemes() {
     <section class="card"><h2>我收集到的 ${got.length}</h2>${got.length ? `<div class="tg" style="margin-top:8px">${got.map(tile).join('')}</div>` : '<p class="small muted">玩遊戲、達成稱號就能收集更多主題</p>'}</section>
     ${lock.length ? `<section class="card"><h2>還沒解鎖</h2><div class="tg" style="margin-top:8px">${lock.map(tile).join('')}</div><p class="small muted" style="margin-top:8px">目前有 ${d.stats.points} 點</p></section>` : ''}
     ${d.guest ? '<div class="notice"><span>訪客的主題只存在這支手機。</span><button data-login>用 LINE 帳號保存</button></div>' : ''}</div>`;
-  Layout.mount(html, 'me');
-  $$('[data-use]').forEach(b => b.addEventListener('click', async () => { try { const x = await api.call('setTheme', { themeId: b.dataset.use }); Theme.apply(x.theme); pageThemes(); } catch (e) { errToast(e); } }));
+  const y = window.scrollY;
+  Layout.mount(html, 'me'); window.scrollTo(0, y);
+  $$('[data-use]').forEach(b => b.addEventListener('click', () => {
+    const t = d.themes.find(x => x.id === b.dataset.use), prev = d.themes.find(x => x.current) || d.theme;
+    if (!t || t.current) return;
+    ThemeSw.pending = t.id; ThemeSw.fix(d); ThemeSw.remember(d); renderThemes(d);
+    api.call('setTheme', { themeId: t.id }).then(() => { if (ThemeSw.pending === t.id) ThemeSw.pending = null; }).catch(e => {
+      if (ThemeSw.pending !== t.id) return;
+      ThemeSw.pending = prev && prev.id; ThemeSw.fix(d); ThemeSw.pending = null; ThemeSw.remember(d);
+      if (/^#\/themes/.test(location.hash)) renderThemes(d); else Theme.apply(d.theme);
+      errToast(e);
+    });
+  }));
   $$('[data-lock]').forEach(b => b.addEventListener('click', async e => {
     const id = b.dataset.id, t = d.themes.find(x => x.id === id);
     if (e.target.closest('[data-redeem]')) {
       const ok = await modal({ title: '兌換「' + t.name + '」', html: `<p>用 ${t.price} 點兌換，兌換後馬上換上。你目前有 ${d.stats.points} 點。</p>`, acts: [{ label: '兌換', v: 1 }, { label: '取消', v: null, cls: 'line' }] });
       if (!ok) return;
-      try { const x = await api.call('redeemTheme', { themeId: id }); Theme.apply(x.theme); toast('已兌換「' + x.theme.name + '」'); pageThemes(); } catch (er) { errToast(er); }
+      const done = busy(b.querySelector('[data-redeem]'), '兌換中…');
+      try {
+        const x = await api.call('redeemTheme', { themeId: id });
+        t.own = true; t.redeemable = false; d.stats.points -= +t.price || 0; d.themes.forEach(z => { z.current = z.id === t.id; }); d.theme = x.theme || t;
+        ThemeSw.remember(d); renderThemes(d); toast('已兌換「' + t.name + '」');
+      } catch (er) { done(); errToast(er); }
     } else toast(t.how ? '解鎖方式：' + t.how : '這個主題還沒解鎖');
   }));
 }

@@ -504,8 +504,8 @@ const Guest = { id() { let g = U.ls.get('miaplay.guest'); if (!g) { g = U.rid(16
 /* 先給畫面：手機記住上次看到的內容（只存在這支手機，依帳號分開），一打開先顯示，背景換成最新的 */
 const Snap = {
   key(n) { const u = Session.user(); return (IS_DEMO ? 'miaplay.demo.snap.' : 'miaplay.snap.') + n + '.' + ((u && (u.lineUserId || u.name)) || ('G' + Guest.id())); },
-  get(n) { try { const o = JSON.parse(U.ls.get(this.key(n)) || 'null'); return o && Date.now() - o.at < 7 * 864e5 && o.v === 'C-1.6.1-測試版 1' ? o.d : null; } catch (e) { return null; } },
-  set(n, d) { try { U.ls.set(this.key(n), JSON.stringify({ at: Date.now(), v: 'C-1.6.1-測試版 1', d })); } catch (e) { } }
+  get(n) { try { const o = JSON.parse(U.ls.get(this.key(n)) || 'null'); return o && Date.now() - o.at < 7 * 864e5 && o.v === 'C-1.6.3-測試版 1' ? o.d : null; } catch (e) { return null; } },
+  set(n, d) { try { U.ls.set(this.key(n), JSON.stringify({ at: Date.now(), v: 'C-1.6.3-測試版 1', d })); } catch (e) { } }
 };
 const Upd = {
   on() { return; /* 換頁時不顯示（時間太短反而混亂，2026.11.30） */ if (document.querySelector('.upd')) return; const x = document.createElement('div'); x.className = 'upd'; x.setAttribute('role', 'status'); x.innerHTML = '<svg class="sprout sm" width="20" height="20" viewBox="40 56 80 66" aria-hidden="true"><path class="stem" d="M80 116 C80 104 79 92 80 76" stroke="currentColor" stroke-width="7" fill="none" stroke-linecap="round"/><path class="leaf lf1" d="M79 100 C70 98 64 92 63 86 C71 86 77 91 79 100 Z" fill="currentColor"/><path class="leaf lf2" d="M81 94 C90 92 96 86 97 80 C89 80 83 85 81 94 Z" fill="currentColor"/><g class="bloom"><circle cx="80" cy="68" r="9" fill="#F4A6B8"/><circle cx="80" cy="68" r="4" fill="#F6D27A"/></g></svg>更新中'; document.body.appendChild(x); },
