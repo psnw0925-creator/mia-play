@@ -93,6 +93,7 @@ tr:last-child td{border-bottom:0}
 .stkb{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);background:#fff;font-size:13px}
 .stkb.on{background:var(--pri);color:#fff;border-color:var(--pri);font-weight:700}
 .wi{border-top:1px solid var(--line);padding:10px 0}
+.vi{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid #F3DCD6;font-size:13.5px}
 .wi:first-of-type{border-top:0}
 .cpbox{border:2px solid #C9A35A;border-radius:14px;padding:14px;margin-top:10px;background:#FFFCF5;display:flex;flex-direction:column;gap:4px}
 .f{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
@@ -1188,7 +1189,7 @@ async function calOverview() {
     <div class="two"><div class="card"><h2>寫了要給誰看<span class="r small muted">共 ${o.written} 篇・平均 ${o.avgChars} 字</span></h2>
       <div class="bars">${[['只給自己', o.vis.self], ['放上心聲牆', o.vis.wall]].map(([l, n]) => `<div class="bar"><span>${l}</span><span class="tr"><i style="width:${pct(n)}%"></i></span><span class="num">${n} 篇・${pct(n)}%</span></div>`).join('')}</div>
       <p class="small muted" style="margin-top:8px">「只給自己」的紀錄只算篇數和字數，內容不會出現在後台任何地方。</p></div>
-      <div class="card"><h2>心聲牆</h2><p>${o.wallOpen ? '<span class="chip c-open">開放中</span>' : '<span class="chip c-closed">休息中</span>'}　評估清單 <b>${o.review}</b> 篇</p><p class="small muted" style="margin-top:6px">到「心聲牆管理」放上去、收下或關閉整面牆。</p>${o.boxesPending ? `<p class="small" style="margin-top:6px">還沒拆的盲盒 <b>${o.boxesPending}</b> 個（結果已經決定好，玩家點了才揭曉）</p>` : ''}
+      <div class="card"><h2>心聲牆</h2><p>${o.wallOpen ? '<span class="chip c-open">開放中</span>' : '<span class="chip c-closed">休息中</span>'}　評估清單 <b>${o.review}</b> 篇</p>${o.suggestBlock ? `<p style="color:var(--bad);font-weight:700">建議封鎖 ${o.suggestBlock} 位 <a class="small" href="#/cal/wall">去看</a></p>` : ''}<p class="small muted" style="margin-top:6px">到「心聲牆管理」放上去、收下或關閉整面牆。</p>${o.boxesPending ? `<p class="small" style="margin-top:6px">還沒拆的盲盒 <b>${o.boxesPending}</b> 個（結果已經決定好，玩家點了才揭曉）</p>` : ''}
       <h2 style="margin-top:14px">連續 7 天都有撕</h2><p><b class="num">${o.streak7}</b> 人拿到「每天見」</p></div></div>
     <div class="card"><h2>每一頁的狀況</h2><div class="tw"><table><thead><tr><th>頁</th><th>問題</th><th>撕了</th><th>當天／補撕</th><th>有寫</th><th>平均字數</th></tr></thead><tbody>
       ${o.pages.map(p => `<tr${p.page === o.today ? ' style="background:#FFF7F2"' : ''}><td class="num">${p.page}</td><td>${esc(p.q)}</td><td class="num">${p.torn}</td><td class="num">${p.same}／${p.late}</td><td class="num">${p.written}</td><td class="num">${p.avg || '—'}</td></tr>`).join('')}</tbody></table></div></div>`);
@@ -1218,7 +1219,7 @@ async function calEntries(filter, page) {
     const wh = $('.wh', c); wh.addEventListener('input', () => { $('.cnt', c).textContent = Array.from(wh.value).length; });
     $('[data-send]', c).addEventListener('click', async () => { try { await api.call('adminCalWhisper', { entryId: c.dataset.id, sticker: st, text: wh.value }); toast('已送出，對方下次打開會看到小信封'); calEntries(filter, page); } catch (e) { errToast(e); } });
     const dn = $('[data-down]', c); if (dn) dn.addEventListener('click', async () => {
-      const r = await modal('從牆上收下這一篇', '<p>收下後這篇不會出現在心聲牆，內容仍留在作者的糖罐裡。這個帳號接下來 14 天放上心聲牆會先進評估清單。</p><div class="f"><label for="rs">原因（只記在處理紀錄）</label><input id="rs" class="in" placeholder="例如：推銷、指名批評"></div>', [{ l: '取消', v: null, c: 'l' }, { l: '收下', v: bg => ({ reason: $('#rs', bg).value }), c: 'd' }]);
+      const r = await modal('從牆上收下這一篇', '<p>收下後這篇不會出現在心聲牆，內容仍留在作者的糖罐裡。<b>你直接收下會算這個帳號 1 次違規</b>，累積 3 次會出現「建議封鎖」（封鎖還是要你按）。</p><div class="f"><label for="rs">原因（只記在處理紀錄）</label><input id="rs" class="in" placeholder="例如：推銷、指名批評"></div>', [{ l: '取消', v: null, c: 'l' }, { l: '收下', v: bg => ({ reason: $('#rs', bg).value }), c: 'd' }]);
       if (!r) return; try { await api.call('adminCalWall', { op: 'takeDown', entryId: c.dataset.id, reason: r.reason }); toast('已收下'); calEntries(filter, page); } catch (e) { errToast(e); }
     });
   });
@@ -1229,11 +1230,21 @@ async function calWall(op, extra) {
   const w = await api.call('adminCalWords', {});
   const item = (x, btns) => `<div class="wi" data-id="${esc(x.id)}" data-key="${esc(x.key)}"><div class="small muted">${calMD(x.date)}・第 ${x.page} 頁・${esc(x.q)}・${esc(x.who)}${x.reasons && x.reasons.length ? '・回報：' + esc(x.reasons.join('、')) : ''}</div><p style="white-space:pre-wrap;margin:4px 0 8px">${esc(x.content)}</p><div class="acts">${btns}</div></div>`;
   const B = (o, l, c) => `<button class="btn s ${c || 'l'}" data-op="${o}">${l}</button>`;
+  const vlist = p => p.violations.map(v => `<div class="vi"><span>${calMD(v.date)}・第 ${v.page} 頁${v.reason ? '・' + esc(v.reason) : ''}</span><span class="small muted">${esc(v.how)}・${calWhen(v.at)}</span></div>`).join('');
+  const blockOff = d.blockOn ? '' : '<p class="small" style="color:var(--bad)">封鎖名單還沒接上預約系統：請到互動網站 Apps Script 的「指令碼屬性」新增 MAIN_BLOCK_KEY（見部署步驟）。</p>';
   calMount('wall', `
+    ${d.suggest.map(p => `<div class="card blk" data-key="${esc(p.key)}" style="border:2px solid #E8A39A;background:#FFF6F5"><h2 style="color:#8A2B22">建議封鎖：${esc(p.who)}<span class="r small muted">LINE 帳號 ${esc(p.uid)}</span></h2>
+      <p class="small">已經有 ${p.count} 次違規（每一次都是你確認過的）：</p>${vlist(p)}
+      <div class="f" style="margin-top:8px"><label>備註（只有你看得到）</label><input class="in bn" maxlength="100" placeholder="例如：多次貼廣告"></div>${blockOff}
+      <p class="small muted">確認後：預約、活動與課程報名、Mia 陪伴、療癒小時光全部遊戲都不能使用；已經預約好的單不會取消。只送 LINE 編號和違規日期給預約系統，不送文章內容。</p>
+      <div class="acts"><button class="btn d" data-block ${d.blockOn ? '' : 'disabled'}>確認封鎖</button><button class="btn l" data-dismiss>先不要</button></div></div>`).join('')}
     <div class="card"><h2>心聲牆：${d.open ? '<span class="chip c-open">開放中</span>' : '<span class="chip c-closed">休息中</span>'}<span class="r">${d.open ? '<button class="btn s d" data-wall="close">把整面牆關起來</button>' : '<button class="btn s" data-wall="open">重新打開</button>'}</span></h2>
       <p class="small muted">目前牆上 ${d.showing} 篇。關起來時大家會看到「心聲牆暫時休息中」，已上牆的內容不會刪。</p></div>
     <div class="card"><h2>評估清單 ${d.review.length}<span class="r small muted">按了「再放一次試試」的貼文</span></h2>${d.review.map(x => item(x, B('approve', '放上去', '') + B('reject', '先不放') + B('ban', '停止這個帳號上牆', 'd'))).join('') || '<p class="muted small">沒有要評估的貼文。</p>'}</div>
-    <div class="card"><h2>被回報的貼文 ${d.reported.length}<span class="r small muted">被回報 3 次會自動收下</span></h2>${d.reported.map(x => item(x, (x.wallStatus === '顯示中' ? B('takeDown', '收下', 'd') : B('restore', '放回牆上') + B('keepDown', '維持收下')) + B('ban', '停止這個帳號上牆', 'd') + '<button class="btn s g" data-word>把這個說法加入字庫</button>')).join('') || '<p class="muted small">沒有被回報的貼文。</p>'}</div>
+    <div class="card"><h2>被回報的貼文 ${d.reported.length}<span class="r small muted">被回報 3 次會自動收下</span></h2>${d.reported.map(x => item(x, (x.wallStatus === '顯示中' ? B('takeDown', '收下（算 1 次違規）', 'd') : x.counted ? '<span class="chip" style="background:var(--badbg);color:var(--bad)">已確認・算 1 次違規</span>' + B('restore', '其實沒問題，放回牆上') : B('restore', '放回牆上（不算違規）') + B('keepDown', '維持收下（算 1 次違規）', 'd')) + B('ban', '停止這個帳號上牆', 'd') + '<button class="btn s g" data-word>把這個說法加入字庫</button>')).join('') || '<p class="muted small">沒有被回報的貼文。</p>'}</div>
+    <div class="two"><div class="card"><h2>封鎖名單 ${d.blocked.length}</h2><p class="small muted">以預約系統為準：在預約後台「客人 › 封鎖名單」解除或手動加人，這裡會跟著更新。</p>${d.syncErr ? `<p class="small" style="color:var(--bad)">${esc(d.syncErr)}</p>` : ''}${blockOff}
+      ${d.blocked.map(p => `<div class="wi" data-key="${esc(p.key)}"><div class="acts" style="align-items:center"><b>${esc(p.who)}</b><span class="small muted">${esc(p.uid)}・封鎖 ${calWhen(p.blockedAt)}・違規 ${p.count} 次</span><button class="btn s l" style="margin-left:auto" data-unblock>解除封鎖</button></div>${p.note ? `<div class="small">備註：${esc(p.note)}</div>` : ''}</div>`).join('') || '<p class="muted small">目前沒有人被封鎖。</p>'}</div>
+      <div class="card"><h2>違規累計中 ${d.strikes.length}</h2><p class="small muted">1 次違規＝一篇被收下而且你確認過（維持收下或你直接收下）；放回牆上、先不放都不算。到 3 次會出現「建議封鎖」。</p>${d.strikes.map(p => `<div class="acts" style="align-items:center;margin-top:6px"><span>${esc(p.who)}</span><span class="small muted">${p.count} 次・最近 ${calMD(p.violations[p.violations.length - 1].date)}</span></div>`).join('') || '<p class="muted small">沒有。</p>'}</div></div>
     <div class="card"><h2>停止上牆 ${d.banned.length}</h2><p class="small muted">只有你手動按才會停。停止後這個帳號只能選「只給自己」，可以隨時恢復。</p>${d.banned.map(p => `<div class="acts" style="align-items:center;margin-top:6px"><span>${esc(p.who)}</span><button class="btn s l" data-unban="${esc(p.key)}">恢復上牆</button></div>`).join('')}</div>
     <div class="card"><h2>自動檢查與字庫</h2><p class="small muted">電話、LINE ID、網址等個資格式是內建的；下面可以自己加詞，同音、注音、拆字的寫法會一起擋。</p>
       <div class="acts" style="margin:8px 0">${w.builtin.map(b => `<span class="chip c-tag">${esc(b.name)} 內建 ${b.count}</span>`).join('')}</div>
@@ -1253,6 +1264,15 @@ async function calWall(op, extra) {
     if (!r || !r.word) return; again('takeDown', { entryId: b.closest('.wi').dataset.id, addWord: r, reason: '加入字庫：' + r.word });
   }));
   $$('[data-unban]').forEach(b => b.addEventListener('click', () => again('unban', { key: b.dataset.unban })));
+  $$('[data-block]').forEach(b => b.addEventListener('click', async () => {
+    const c = b.closest('.blk'); if (!(await modal('確認封鎖', '<p>封鎖後這個 LINE 帳號不能再使用 Mia 療癒品牌的所有服務（預約、活動與課程、Mia 陪伴、小遊戲）。對方看到的是「目前無法參加／目前無法線上預約」，不會看到原因。之後可以在封鎖名單解除。</p>', [{ l: '取消', v: null, c: 'l' }, { l: '確認封鎖', v: 1, c: 'd' }]))) return;
+    b.disabled = true; try { await api.call('adminCalWall', { op: 'block', key: c.dataset.key, note: $('.bn', c).value }); toast('已封鎖，預約系統也同步了'); again(); } catch (e) { b.disabled = false; errToast(e); }
+  }));
+  $$('[data-dismiss]').forEach(b => b.addEventListener('click', () => again('dismiss', { key: b.closest('.blk').dataset.key })));
+  $$('[data-unblock]').forEach(b => b.addEventListener('click', async () => {
+    if (!(await modal('解除封鎖', '<p>解除後這個帳號可以再使用預約、Mia 陪伴和小遊戲。違規次數會保留，之後再累積新的違規才會再出現「建議封鎖」。</p>', [{ l: '取消', v: null, c: 'l' }, { l: '解除', v: 1 }]))) return;
+    try { await api.call('adminCalWall', { op: 'unblock', key: b.closest('.wi').dataset.key }); toast('已解除'); again(); } catch (e) { errToast(e); }
+  }));
   $('[data-addw]').addEventListener('click', async () => { const word = $('#nw').value.trim(); if (!word) return; try { await api.call('adminCalWords', { op: 'add', word, category: $('#nc').value }); toast('已加入字庫'); again(); } catch (e) { errToast(e); } });
   $$('[data-rmw]').forEach(b => b.addEventListener('click', async () => { try { await api.call('adminCalWords', { op: 'remove', id: b.dataset.rmw }); again(); } catch (e) { errToast(e); } }));
   $('[data-ck]').addEventListener('click', async () => { try { const r = await api.call('adminCalCheck', { text: $('#ct').value }); $('#ckr').innerHTML = r.ok ? '<span class="okt">可以放上心聲牆</span>' : `<span class="err">會被擋：${esc(r.catName)}${r.kind === 'soft' ? '（建議留給自己）' : ''}</span>`; } catch (e) { errToast(e); } });

@@ -298,6 +298,13 @@ const Maint = {
     const every = updating ? 30000 : 60000;
     this.timer = setInterval(async () => { try { const ok = await this.ping(); if (ok) location.reload(); } catch (e) { } }, every);
   },
+  /* 被封鎖（名單在預約系統）：不寫原因 */
+  blocked() {
+    if (this.on) return; this.on = true; this.style(); document.querySelectorAll('.mb,.toast,.ghost,.modal-bg').forEach(x => x.remove());
+    document.getElementById('app').innerHTML = `<main class="mt" role="main" style="justify-content:center"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#8A7466" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>
+      <h1>目前無法參加</h1><p>這個帳號目前無法使用 Mia 療癒小時光。</p></main>`;
+    window.scrollTo(0, 0);
+  },
   async ping() {
     if (IS_DEMO) { const r = await MOCK.call('ping', {}, ''); return r.maint.phase !== 'on'; }
     const r = await fetch(CFG.PLAY_GAS_URL, { method: 'POST', redirect: 'follow', body: JSON.stringify({ action: 'ping', token: '', data: {} }) });
@@ -330,6 +337,7 @@ const api = {
     } catch (e) {
       if (!(e instanceof ApiError)) { if (navigator.onLine !== false && !IS_DEMO) Maint.show(null, true); e = new ApiError('INTERNAL', '無法連線，請稍後再試'); }
       if (e.code === 'MAINTENANCE') Maint.show(e.data || {});
+      if (e.code === 'BLOCKED') Maint.blocked();
       if (['AUTH_EXPIRED', 'AUTH_INVALID', 'AUTH_REQUIRED'].includes(e.code) && token && !(opts && opts.retried)) {
         Session.drop(); toast('LINE 登入已過期，先用訪客遊玩；可以點「用 LINE 帳號遊玩」重新登入');
         return api.call(action, data, { retried: true });

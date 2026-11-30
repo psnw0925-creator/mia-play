@@ -513,6 +513,13 @@ const Maint = {
     const every = updating ? 30000 : 60000;
     this.timer = setInterval(async () => { try { const ok = await this.ping(); if (ok) location.reload(); } catch (e) { } }, every);
   },
+  /* 被封鎖（名單在預約系統）：不寫原因 */
+  blocked() {
+    if (this.on) return; this.on = true; this.style(); document.querySelectorAll('.mb,.toast,.ghost,.modal-bg').forEach(x => x.remove());
+    document.getElementById('app').innerHTML = `<main class="mt" role="main" style="justify-content:center"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#8A7466" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>
+      <h1>目前無法參加</h1><p>這個帳號目前無法使用 Mia 療癒小時光。</p></main>`;
+    window.scrollTo(0, 0);
+  },
   async ping() {
     if (IS_DEMO) { const r = await MOCK.call('ping', {}, ''); return r.maint.phase !== 'on'; }
     const r = await fetch(CFG.PLAY_GAS_URL, { method: 'POST', redirect: 'follow', body: JSON.stringify({ action: 'ping', token: '', data: {} }) });
@@ -543,6 +550,7 @@ const api = {
     } catch (e) {
       if (!(e instanceof ApiError)) { if (navigator.onLine !== false && !IS_DEMO) Maint.show(null, true); e = new ApiError('INTERNAL', '無法連線，請稍後再試'); }
       if (e.code === 'MAINTENANCE') Maint.show(e.data || {});
+      if (e.code === 'BLOCKED') Maint.blocked();
       if (['AUTH_EXPIRED', 'AUTH_INVALID', 'AUTH_REQUIRED'].includes(e.code) && token && !(opts && opts.retried)) { Session.drop(); toast('LINE 登入已過期，先用訪客身分'); return api.call(action, data, { retried: true }); }
       throw e;
     }
@@ -980,7 +988,7 @@ async function save(page, content, vis, opt) {
 }
 function agreement() {
   return modal('心聲牆的小約定', `<p class="small mut">這面牆是大家安心說話的地方。放上去之前，請先答應這幾件事：</p>
-    <div class="stack" style="gap:8px">${['不放自己或別人的電話、LINE ID、地址、網址等個人資料', '不罵人、不騷擾、不指名道姓批評任何人', '不廣告、不推銷、不拉人加群組', '不放違法、色情或威脅別人的內容', '抱怨、氣話和針對人的負面話，留給自己寫、自己看就好'].map((t, i) => `<div class="rule"><b>${i + 1}</b><span>${t}</span></div>`).join('')}</div>
+    <div class="stack" style="gap:8px">${['不放自己或別人的電話、LINE ID、地址、網址等個人資料', '不罵人、不騷擾、不指名道姓批評任何人', '不廣告、不推銷、不拉人加群組', '不放違法、色情或威脅別人的內容', '抱怨、氣話和針對人的負面話，留給自己寫、自己看就好', '違反約定被確認 3 次，這個帳號將無法再使用 Mia 療癒品牌的所有服務（預約、活動與課程、Mia 陪伴、小遊戲）'].map((t, i) => `<div class="rule"><b>${i + 1}</b><span>${t}</span></div>`).join('')}</div>
     <p class="tiny mut">不符合約定的內容不會出現在牆上，嚴重時這個帳號會暫停放上心聲牆。心聲牆也可能偶爾休息一下。</p>
     <label class="ck"><input type="checkbox" id="agr">我知道了，會好好遵守</label><span class="tiny" id="agre" style="color:#8A2F25"></span>`,
     [{ l: '放上心聲牆', v: true, check: bg => { if ($('#agr', bg).checked) return true; $('#agre', bg).textContent = '請先勾選「我知道了」'; return false; } }, { l: '取消', v: false, c: 'btn2' }]);
@@ -1224,7 +1232,7 @@ async function viewWall(filter) {
     ${S.d && S.d.guest ? '<div class="notice"><span>想把自己的心情放上牆，要用 LINE 帳號遊玩。</span><button data-login>用 LINE 帳號</button></div>' : ''}</div>`);
   $$('[data-f]').forEach(b => b.addEventListener('click', () => viewWall(b.dataset.f)));
   $$('[data-mine]').forEach(b => b.addEventListener('click', () => openEntry(+b.dataset.mine)));
-  $('[data-rules]').addEventListener('click', () => modal('心聲牆的小約定', `<div class="stack" style="gap:8px">${['不放自己或別人的電話、LINE ID、地址、網址等個人資料', '不罵人、不騷擾、不指名道姓批評任何人', '不廣告、不推銷、不拉人加群組', '不放違法、色情或威脅別人的內容', '抱怨、氣話和針對人的負面話，留給自己寫、自己看就好'].map((t, i) => `<div class="rule"><b>${i + 1}</b><span>${t}</span></div>`).join('')}</div>`));
+  $('[data-rules]').addEventListener('click', () => modal('心聲牆的小約定', `<div class="stack" style="gap:8px">${['不放自己或別人的電話、LINE ID、地址、網址等個人資料', '不罵人、不騷擾、不指名道姓批評任何人', '不廣告、不推銷、不拉人加群組', '不放違法、色情或威脅別人的內容', '抱怨、氣話和針對人的負面話，留給自己寫、自己看就好', '違反約定被確認 3 次，這個帳號將無法再使用 Mia 療癒品牌的所有服務（預約、活動與課程、Mia 陪伴、小遊戲）'].map((t, i) => `<div class="rule"><b>${i + 1}</b><span>${t}</span></div>`).join('')}</div>`));
   $$('[data-stk]').forEach(b => b.addEventListener('click', () => modal('送一張貼紙', `<div class="sgrid">${r.stickers.map(s => `<button class="stk" data-s="${esc(s)}">${stkIcon(s)}${esc(s)}</button>`).join('')}</div>`, [{ l: '取消', v: null, c: 'btn2' }],
     (bg, close) => $$('[data-s]', bg).forEach(x => x.addEventListener('click', async () => { close(null); try { await api.call('calWallSticker', { entryId: b.dataset.stk, sticker: x.dataset.s }); toast('已送出「' + x.dataset.s + '」'); viewWall(filter); } catch (e) { errToast(e); } })))));
   $$('[data-rep]').forEach(b => b.addEventListener('click', async () => {

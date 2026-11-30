@@ -1,4 +1,4 @@
-/* Mia 療癒小時光 C-1.5.1-測試版 1 */
+/* Mia 療癒小時光 C-1.5.2-測試版 1 */
 /* =====================================================================
    Mia 療癒小時光（mia-play）｜動手玩小遊戲共用橋接檔：games/bridge.js
    遊戲頁面在遊戲程式前放兩行 script：先載入 ../../config.js，再載入 ../bridge.js（加上 data-game="遊戲ID"）
@@ -56,6 +56,7 @@
     return p.catch(function (e) {
       if (!(e instanceof ApiError)) e = new ApiError('NETWORK', '無法連線，請稍後再試');
       if (e.code === 'MAINTENANCE') View.maint(e.data || {});
+      if (e.code === 'BLOCKED') View.blocked();
       if (['AUTH_EXPIRED', 'AUTH_INVALID', 'AUTH_REQUIRED'].indexOf(e.code) >= 0 && token && !retried) { Session.drop(); View.toast('LINE 登入已過期，這一場先用訪客紀錄'); return api(action, data, true); }
       throw e;
     });
@@ -107,6 +108,7 @@
       var self = this; onBody(function () { var r = self.full && self.full.querySelector('[data-r]'); if (r) r.onclick = function () { location.reload(); }; });
       setInterval(function () { api('ping', {}).then(function (r) { if (!r.maint || r.maint.phase !== 'on') location.reload(); }).catch(function () { }); }, updating ? 30000 : 60000);
     },
+    blocked: function () { if (this.maintOn) return; this.maintOn = true; this.hideBar(); this.page('<div style="font-size:52px;color:#8A7466" aria-hidden="true">⊖</div><h1>目前無法參加</h1><p>這個帳號目前無法使用 Mia 療癒小時光。</p>', '目前無法參加'); },
     closed: function (s) {
       var soon = s.status === 'upcoming';
       this.page('<div style="font-size:54px" aria-hidden="true">' + (soon ? '⏳' : '🥣') + '</div><h1>' + esc(s.title) + '</h1>' +
@@ -151,6 +153,7 @@
         if (e.code === 'NETWORK') { pending.save(pending.all().concat([body])); return { rankText: '成績先存在這支手機，連上網路後會自動補送' }; }
         if (e.code === 'GAME_CLOSED') return { rankText: '這款遊戲已經收起來了，這一場不列入排行' };
         if (e.code === 'MAINTENANCE') return { rankText: '網站維護中，這一場沒有送出' };
+        if (e.code === 'BLOCKED') return { rankText: '目前無法參加' };
         return { rankText: e.message };
       });
     },
