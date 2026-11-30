@@ -187,9 +187,9 @@ mark{background:#FCE3A6;border-radius:4px;padding:0 2px;color:inherit}
 @keyframes spcan{0%,4%{transform:rotate(0)}12%,34%{transform:rotate(-22deg)}44%,100%{transform:rotate(0)}}
 @keyframes spdrop{0%,10%{opacity:0;transform:translate(0,0)}14%{opacity:1}26%{opacity:1;transform:translate(6px,38px)}28%,100%{opacity:0;transform:translate(6px,40px)}}
 @keyframes spseed{0%,30%{opacity:1}42%,100%{opacity:0}}
-@keyframes spstem{0%,32%{transform:scaleY(0)}52%,92%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
-@keyframes spleaf{0%,46%{transform:scale(0)}60%,92%{transform:scale(1)}100%{transform:scale(1);opacity:0}}
-@keyframes spbloom{0%,60%{transform:scale(0) rotate(-40deg)}76%,92%{transform:scale(1) rotate(0)}100%{transform:scale(1);opacity:0}}
+@keyframes spstem{0%,32%{transform:scaleY(0);opacity:1}52%,92%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
+@keyframes spleaf{0%,46%{transform:scale(0);opacity:1}60%,92%{transform:scale(1);opacity:1}100%{transform:scale(1);opacity:0}}
+@keyframes spbloom{0%,60%{transform:scale(0) rotate(-40deg);opacity:1}76%,92%{transform:scale(1) rotate(0);opacity:1}100%{transform:scale(1);opacity:0}}
 @keyframes sppulse{50%{opacity:.55}}
 @media (prefers-reduced-motion:reduce){.sprout *{animation:none!important}.sprout .can,.sprout .drop,.sprout .seed{display:none}.sprout{animation:sppulse 2s ease-in-out infinite}}
 .upd{position:fixed;top:calc(64px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:80;display:inline-flex;align-items:center;gap:4px;min-height:26px;padding:0 10px 0 6px;border-radius:999px;background:#E8F2EA;color:#2F5E47;font:700 12px 'Noto Sans TC',sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.08);pointer-events:none}
