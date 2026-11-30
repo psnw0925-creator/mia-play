@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="年末撕日曆">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&family=Nunito:wght@700;800&family=Cormorant+Garamond:wght@600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&family=Nunito:wght@700;800&family=Cormorant+Garamond:wght@600&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&family=Nunito:wght@700;800&family=Cormorant+Garamond:wght@600&display=swap"></noscript>
 <script src="../../config.js"></script>
 <style>
 :root{color-scheme:light;
@@ -171,7 +171,31 @@ mark{background:#FCE3A6;border-radius:4px;padding:0 2px;color:inherit}
 .ck{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:700;color:var(--brown)}
 .ck input{width:20px;height:20px;accent-color:var(--primary)}
 .rs label{display:flex;gap:10px;align-items:center;min-height:44px;border:1px solid #E6DED0;border-radius:12px;padding:0 12px;margin-bottom:6px}
-.spin{display:flex;justify-content:center;padding:60px 0}.spin i{width:30px;height:30px;border-radius:50%;border:3px solid var(--soft);border-top-color:var(--primary);animation:spn 1s linear infinite}
+/* 載入小動畫：灑水器澆花、種子發芽開花（3.2 秒一輪） */
+.spin{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:56px 0 40px;text-align:center}
+.spin>b{font-family:'Noto Serif TC',serif;font-size:16px;color:#5A4632}
+.spin>small{font-size:12px;color:#8A7466}
+.sprout .can{transform-box:fill-box;transform-origin:20% 80%;animation:spcan 3.2s ease-in-out infinite}
+.sprout .drop{opacity:0;animation:spdrop 3.2s linear infinite}
+.sprout .d2{animation-delay:.18s}.sprout .d3{animation-delay:.36s}
+.sprout .seed{animation:spseed 3.2s ease-in-out infinite}
+.sprout .stem{transform-box:fill-box;transform-origin:50% 100%;animation:spstem 3.2s ease-out infinite}
+.sprout .leaf{transform-box:fill-box;animation:spleaf 3.2s ease-out infinite}
+.sprout .lf1{transform-origin:100% 100%}.sprout .lf2{transform-origin:0 100%}
+.sprout .bloom{transform-box:fill-box;transform-origin:50% 50%;animation:spbloom 3.2s cubic-bezier(.3,1.5,.5,1) infinite}
+.sprout.sm .stem,.sprout.sm .leaf,.sprout.sm .bloom{animation-duration:2.2s}
+@keyframes spcan{0%,4%{transform:rotate(0)}12%,34%{transform:rotate(-22deg)}44%,100%{transform:rotate(0)}}
+@keyframes spdrop{0%,10%{opacity:0;transform:translate(0,0)}14%{opacity:1}26%{opacity:1;transform:translate(6px,38px)}28%,100%{opacity:0;transform:translate(6px,40px)}}
+@keyframes spseed{0%,30%{opacity:1}42%,100%{opacity:0}}
+@keyframes spstem{0%,32%{transform:scaleY(0)}52%,92%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+@keyframes spleaf{0%,46%{transform:scale(0)}60%,92%{transform:scale(1)}100%{transform:scale(1);opacity:0}}
+@keyframes spbloom{0%,60%{transform:scale(0) rotate(-40deg)}76%,92%{transform:scale(1) rotate(0)}100%{transform:scale(1);opacity:0}}
+@keyframes sppulse{50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.sprout *{animation:none!important}.sprout .can,.sprout .drop,.sprout .seed{display:none}.sprout{animation:sppulse 2s ease-in-out infinite}}
+.upd{position:fixed;top:calc(64px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:80;display:inline-flex;align-items:center;gap:4px;min-height:26px;padding:0 10px 0 6px;border-radius:999px;background:#E8F2EA;color:#2F5E47;font:700 12px 'Noto Sans TC',sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.08);pointer-events:none}
+.busy{display:inline-flex!important;align-items:center;justify-content:center;gap:8px;opacity:.85;cursor:wait}
+
+.wait{min-height:40vh;display:flex;align-items:center;justify-content:center}.wait span{opacity:0;font-size:13px;color:#8A7466;animation:wshow .3s .9s forwards}@keyframes wshow{to{opacity:1}}
 @keyframes spn{to{transform:rotate(360deg)}}
 .ft{padding:16px 0 calc(24px + env(safe-area-inset-bottom,0px));font-size:12px;color:var(--sub);text-align:center}
 /* 2026.11.22 調整：與自己對話、滑桿、拖曳糖果、盲盒稀有度、圖鑑 */
@@ -233,7 +257,7 @@ a:focus-visible,button:focus-visible,textarea:focus-visible,input:focus-visible{
 </style>
 </head>
 <body>
-<div id="app"><div class="spin" role="status"><i></i><span class="sr">載入中</span></div></div>
+<div id="app"><div class="wait" role="status"><span>載入中…</span></div></div>
 <script>
 /* 2026 倒數撕日曆：31 天的問題、引導、今天的一句（Mia 確認版 2026.11.22） */
 var CAL_PAGES = [
@@ -477,6 +501,18 @@ const Session = {
   token() { const s = this.get(); return s ? s.token : ''; }, user() { const s = this.get(); return s ? s.user : null; }
 };
 const Guest = { id() { let g = U.ls.get('miaplay.guest'); if (!g) { g = U.rid(16); U.ls.set('miaplay.guest', g); } return g; } };
+/* 先給畫面：手機記住上次看到的內容（只存在這支手機，依帳號分開），一打開先顯示，背景換成最新的 */
+const Snap = {
+  key(n) { const u = Session.user(); return (IS_DEMO ? 'miaplay.demo.snap.' : 'miaplay.snap.') + n + '.' + ((u && (u.lineUserId || u.name)) || ('G' + Guest.id())); },
+  get(n) { try { const o = JSON.parse(U.ls.get(this.key(n)) || 'null'); return o && Date.now() - o.at < 7 * 864e5 && o.v === 'C-1.5.3-測試版 1' ? o.d : null; } catch (e) { return null; } },
+  set(n, d) { try { U.ls.set(this.key(n), JSON.stringify({ at: Date.now(), v: 'C-1.5.3-測試版 1', d })); } catch (e) { } }
+};
+const Upd = {
+  on() { return; /* 換頁時不顯示（時間太短反而混亂，2026.11.30） */ if (document.querySelector('.upd')) return; const x = document.createElement('div'); x.className = 'upd'; x.setAttribute('role', 'status'); x.innerHTML = '<svg class="sprout sm" width="20" height="20" viewBox="40 56 80 66" aria-hidden="true"><path class="stem" d="M80 116 C80 104 79 92 80 76" stroke="currentColor" stroke-width="7" fill="none" stroke-linecap="round"/><path class="leaf lf1" d="M79 100 C70 98 64 92 63 86 C71 86 77 91 79 100 Z" fill="currentColor"/><path class="leaf lf2" d="M81 94 C90 92 96 86 97 80 C89 80 83 85 81 94 Z" fill="currentColor"/><g class="bloom"><circle cx="80" cy="68" r="9" fill="#F4A6B8"/><circle cx="80" cy="68" r="4" fill="#F6D27A"/></g></svg>更新中'; document.body.appendChild(x); },
+  off() { document.querySelectorAll('.upd').forEach(x => x.remove()); }
+};
+function busy(btn, text) { if (!btn) return () => { }; const old = btn.innerHTML, dis = btn.disabled; btn.disabled = true; btn.classList.add('busy'); btn.textContent = text || '送出中…'; return () => { btn.disabled = dis; btn.classList.remove('busy'); btn.innerHTML = old; }; }
+
 const Entry = { get() { try { return JSON.parse(U.ss.get('miaplay.entry') || 'null') || { source: 'direct', ref: '' }; } catch (e) { return { source: 'direct', ref: '' }; } } };
 /* ---------- 維護中：交通錐＋掛牌（大廳、遊戲、撕日曆共用） ---------- */
 const Maint = {
@@ -690,10 +726,18 @@ function mount(inner) {
   $$('[data-login]').forEach(b => b.addEventListener('click', () => LineAuth.start()));
 }
 function go(v) { S.view = v; S.flow = null; if (v === 'jar') S.jarTab = 'jar'; if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v); render(); window.scrollTo(0, 0); }
-async function refresh() { try { S.d = await api.call('calToday', {}); } catch (e) { } }
+async function refresh() { try { S.d = await api.call('calToday', {}); Snap.set('cal', S.d); } catch (e) { } }
 async function load() {
-  try { await syncLocal(); S.d = await api.call('calToday', {}); }
-  catch (e) { return mount(`<div class="card"><p>${esc(e.message)}</p><button class="btn2" style="margin-top:10px" onclick="location.reload()">重新整理</button></div>`); }
+  const snap = S.d ? null : Snap.get('cal');
+  if (snap) { S.d = snap; render(); Upd.on(); }
+  let d;
+  try { await syncLocal(); d = await api.call('calToday', {}); }
+  catch (e) { Upd.off(); if (snap) return; return mount(`<div class="card"><p>${esc(e.message)}</p><button class="btn2" style="margin-top:10px" onclick="location.reload()">重新整理</button></div>`); }
+  Upd.off(); Snap.set('cal', d);
+  const same = snap && JSON.stringify(snap) === JSON.stringify(d);
+  S.d = d;
+  /* 已經在撕頁、寫字或拆盲盒的話，不打斷，只換掉資料 */
+  if (snap && (S.flow || same || document.querySelector('#sheet.cracking,#sheet.falling'))) return;
   render();
 }
 function render() {
@@ -963,11 +1007,11 @@ async function save(page, content, vis, opt) {
   opt = opt || {}; const d = S.d, e = entryOf(page) || {};
   if (!String(content).trim() && !e.chars) return toast('還沒有寫字喔', 'err');
   const guestSelf = d.guest && vis === '只給自己';
-  const btn = $('#send'); if (btn) btn.disabled = true;
+  const undo = busy($('#send'));
   let r;
   try { r = await api.call('calSave', { page, content: guestSelf ? '' : content, chars: U.len(content.trim()), vis, agree: !!opt.agree }); }
   catch (er) {
-    if (btn) btn.disabled = false;
+    undo();
     if (er.code === 'CAL_AGREE') { d.wall.agreed = false; const ok = await agreement(); if (ok) return save(page, content, vis, Object.assign(opt, { agree: true })); }
     errToast(er); return opt.okMsg ? flowDone(page, opt.okMsg) : null;
   }
@@ -1212,7 +1256,7 @@ function viewCalendar() {
 /* ---------- 心聲牆 ---------- */
 async function viewWall(filter) {
   filter = filter || S.wallFilter || 'all'; S.wallFilter = filter;
-  mount('<div class="spin" role="status"><i></i><span class="sr">載入中</span></div>');
+  mount('<div class="wait" role="status"><span>載入中…</span></div>');
   let r; try { r = await api.call('calWall', { filter }); } catch (e) { return mount(`<div class="card">${esc(e.message)}</div>`); }
   if (r.closed) {
     const moon = '<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
