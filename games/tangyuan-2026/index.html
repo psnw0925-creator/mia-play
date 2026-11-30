@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="theme-color" content="#FFF4EE">
+<title>滾滾撲通！湯圓入碗｜Mia 療癒小時光</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&family=Nunito:wght@700;800&display=swap">
+<style>
+html,body{margin:0;height:100%;background:#FDE6DB;overscroll-behavior:none}
+body{font-family:"Noto Sans TC",system-ui,-apple-system,sans-serif;color:#2B2A28;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;left:0;top:0;display:block;touch-action:none}
+.cb,.ib{touch-action:manipulation}
+#ui{position:fixed;left:0;top:0;width:390px;height:844px;transform-origin:0 0;pointer-events:none;font-size:13px;line-height:1.6}
+#ui button,#ui .sheet,#ui a{pointer-events:auto}
+.num{font-family:"Nunito",system-ui,sans-serif;font-weight:800}
+.hide{display:none!important}
+.hud{position:absolute;left:12px;right:12px;top:14px;background:rgba(255,255,255,.9);border:1px solid #EBD9CF;border-radius:18px;padding:8px 12px 10px;display:flex;flex-direction:column;gap:6px;box-sizing:border-box}
+.hud.warn{border:2px solid #B5523B}
+.hrow{display:flex;align-items:center;gap:8px}
+.chip{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:999px;background:#FDE6DB;color:#8A3B28;font-size:12.5px;font-weight:700;gap:3px;white-space:nowrap}
+.timer{display:inline-flex;align-items:center;justify-content:center;min-width:58px;height:30px;border-radius:999px;background:#5A4632;color:#fff;font-size:17px}
+.timer.low{background:#B5523B}
+.score{flex:1;text-align:right;color:#5A4632;white-space:nowrap}
+.score .num{font-size:24px}
+.score small{font-size:12px;margin-left:2px}
+.hearts{display:flex;gap:2px}
+.ib{width:40px;height:40px;border-radius:50%;border:1px solid #EBD9CF;background:#fff;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.meter{display:flex;align-items:center;gap:6px}
+.mf{width:26px;height:26px;display:flex}
+.bar{flex:1;height:14px;border-radius:999px;position:relative;background:linear-gradient(90deg,#E9A08C 0 15%,#F3D98F 15% 32.5%,#A9D8BE 32.5% 67.5%,#F3D98F 67.5% 85%,#E9A08C 85%)}
+.tick{position:absolute;left:50%;top:-3px;width:2px;height:20px;background:#5A4632;margin-left:-1px;opacity:.5}
+.dot{position:absolute;top:-5px;left:50%;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:#fff;border:2.5px solid #5A4632;box-sizing:border-box}
+.ctrl{position:absolute;left:12px;right:12px;bottom:16px;display:flex;align-items:center;justify-content:space-between}
+.cb{min-width:96px;height:52px;border-radius:999px;border:1px solid #EBD9CF;background:rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;gap:4px;font:700 14px "Noto Sans TC",sans-serif;color:#5A4632;cursor:pointer}
+.sw{font-size:12px;color:#fff;background:rgba(90,70,50,.55);border-radius:999px;padding:2px 10px}
+.tip{position:absolute;left:50%;transform:translateX(-50%);top:190px;background:#5A4632;color:#fff;font-weight:700;font-size:14px;border-radius:999px;padding:6px 16px;white-space:nowrap}
+.badge{position:absolute;top:122px;left:14px;background:#fff;border:2px solid #2E5E43;color:#2E5E43;border-radius:999px;padding:2px 12px;font-weight:800;font-size:14px;white-space:nowrap}
+.badge.fever{left:auto;right:14px;border-color:#B5523B;background:#B5523B;color:#fff}
+.big{font-family:"Nunito",sans-serif;font-weight:800;color:#B5523B;line-height:1}
+.cd{position:absolute;left:0;right:0;top:362px;text-align:center}
+.cd .ring{width:156px;height:156px;margin:0 auto;border-radius:50%;background:#FFF4EE;border:6px solid #B5523B;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:104px}
+.cd .go{font-size:72px}
+.sheet{position:absolute;left:16px;right:16px;background:#fff;border:1px solid #EBD9CF;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 30px rgba(90,70,50,.18);box-sizing:border-box}
+.ttl{font-family:"Noto Serif TC",serif;font-weight:700;color:#5A4632}
+.btn{min-height:48px;border-radius:999px;border:0;background:#B5523B;color:#fff;font:700 16px "Noto Sans TC",sans-serif;padding:0 18px;width:100%;cursor:pointer}
+.btn2{min-height:44px;border-radius:999px;border:1px solid #B5523B;background:#fff;color:#B5523B;font:700 14px "Noto Sans TC",sans-serif;padding:0 12px;flex:1;cursor:pointer}
+.lnk{min-height:44px;border:0;background:transparent;color:#8A4A39;font:700 13px "Noto Sans TC",sans-serif;text-decoration:underline;padding:0;cursor:pointer;display:inline-flex;align-items:center}
+.mut{color:#6E6559}
+.rule{display:flex;align-items:center;gap:10px;font-size:13.5px}
+.rule .ic{width:40px;height:30px;flex:none;display:flex;align-items:center;justify-content:center;background:#FFF4EE;border-radius:10px}
+table.sc{width:100%;border-collapse:collapse;font-size:13px}
+table.sc td{padding:5px 2px;border-bottom:1px solid #F3E6DE}
+table.sc td:last-child{text-align:right;font-family:"Nunito",sans-serif;font-weight:800}
+.neg{color:#8A3B28}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;background:#F6E7C8;color:#6B4A1E;font-size:12.5px;font-weight:700}
+.pill.off{background:#F0ECE8;color:#6E6559}
+.full{position:absolute;inset:0;background:#FFF4EE;padding:22px 18px;display:flex;flex-direction:column;gap:12px;box-sizing:border-box;overflow:auto;pointer-events:auto}
+.card{background:#fff;border:1px solid #EBD9CF;border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);background:#2E5E43;color:#fff;border-radius:12px;padding:8px 14px;font-size:13px;white-space:nowrap}
+.shade{position:absolute;inset:0;background:rgba(90,70,50,.35);pointer-events:auto}
+.imgwrap{position:absolute;inset:0;background:rgba(43,42,40,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;box-sizing:border-box;pointer-events:auto}
+.imgwrap img{max-width:100%;max-height:640px;border-radius:14px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;pointer-events:auto}
+.imgwrap p{margin:0;color:#fff;font-size:13px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="滾滾撲通！湯圓入碗 遊戲畫面"></canvas>
+<div id="ui">
+  <div id="hud" class="hud hide">
+    <div class="hrow">
+      <span class="chip">第 <b id="hLv" class="num">1</b> / 3 關</span>
+      <span id="hTime" class="timer"><span class="num">0:30</span></span>
+      <span class="score"><span id="hScore" class="num">0</span><small>分</small></span>
+      <span id="hHearts" class="hearts"></span>
+      <button id="bPause" class="ib" aria-label="暫停"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5A4632" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg></button>
+    </div>
+    <div class="meter" role="img" aria-label="平衡條">
+      <span class="mf" id="mCat"></span>
+      <div class="bar"><span class="tick"></span><span id="hDot" class="dot"></span></div>
+      <span class="mf" id="mDog"></span>
+    </div>
+  </div>
+  <div id="combo" class="badge hide"></div>
+  <div id="fever" class="badge fever hide">湯圓衝刺！分數 ×2</div>
+  <div id="tip" class="tip hide"></div>
+  <div id="ctrl" class="ctrl hide">
+    <button id="bL" class="cb" aria-label="往左道"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#5A4632" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>左道</span></button>
+    <span class="sw">也可以左右滑</span>
+    <button id="bR" class="cb" aria-label="往右道"><span>右道</span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#5A4632" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <div id="cd" class="cd hide"><div class="ring"><span id="cdN" class="big">3</span></div></div>
+  <div id="layer"></div>
+  <div id="live" class="sr" aria-live="polite"></div>
+</div>
+<!-- Mia 療癒小時光：網站設定＋共用橋接（登入、送成績、排行、分享代號） -->
+<script src="../../config.js"></script>
+<script src="../bridge.js" data-game="tangyuan-2026"></script>
+<script>
+(function(){
+'use strict';
+// ---------- constants ----------
+var GAME_ID = 'tangyuan-2026';
+var LOBBY = (window.MiaPlayBridge && window.MiaPlayBridge.lobby) || '../../';
+var SHARE_URL = LOBBY + 'games/' + GAME_ID + '/?from=share';
+var W = 390, H = 844, HZ = 250, PY = 720, BR = 34;
+var SPAWN_D = 110, CONTACT = -0.5, LEVEL_TIME = 30, COUNT_TIME = 3;
+var FISH_D = -18, BONE_D = 18, SAFE = 35, CARE = 70, FALL = 100;
+var STUCK_TIME = 1.5, FINAL_D = 3.43;
+var LV = [
+  {speed: 26, beat: .8,  food: .85, both: .3,  hole: .2,  streak: 0,   holeRun: 0,   gold: .08, winds: 0, intro: null},
+  {speed: 32, beat: .68, food: .85, both: .4,  hole: .26, streak: .15, holeRun: .15, gold: .1,  winds: 2,
+   intro: [['wind', '會起風！看到提示就先吃另一邊，把桿子穩住'], ['fast', '速度更快、坑洞更多'], ['gold', '金色的更常出現']]},
+  {speed: 38, beat: .58, food: .88, both: .35, hole: .3,  streak: .3,  holeRun: .3,  gold: .12, winds: 3,
+   intro: [['wind', '風吹得更常'], ['hole', '坑洞會連續出現'], ['fish', '同一種食物會連發，要學會放棄']]}
+];
+var COMBO_TARGET = 10, FEVER_TIME = 6, GOLD_D = 30, WIND_RATE = 15, WIND_LEN = 1.6;
+var TITLES = [
+  {id: 'steady', name: '穩穩入碗', desc: '三關都在安全區入碗', reward: '解鎖大廳主題「冬至湯圓」'},
+  {id: 'full', name: '貓狗都吃飽', desc: '一場裡魚和骨頭都吃到 35 個以上'},
+  {id: 'nohole', name: '一個坑都沒踩', desc: '三關都過、沒卡進任何坑洞'},
+  {id: 'comboKing', name: '鏘鏘連擊王', desc: '一場裡最高連擊達到門檻（大家的平均再多 2，一開始是 10）'},
+  {id: 'allHoles', name: '踩好踩滿王', desc: '三關都過，每一個坑洞都踩到'},
+  {id: 'tooFull', name: '別吃這麼飽', desc: '第一關就失去兩條命'}
+];
+var reduceMotion = false;
+try { reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
+// ---------- storage (wrapped) ----------
+function lsGet(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+var KEY_BEST = 'miaplay.' + GAME_ID + '.best';
+var KEY_SOUND = 'miaplay.sound';
+var KEY_TITLES = 'miaplay.' + GAME_ID + '.titles';
+
+// ---------- art (same drawings as the design draft) ----------
+var CAT = '<path d="M10 -10 Q26 -14 24 -34" fill="none" stroke="#E08A3C" stroke-width="5" stroke-linecap="round"/><ellipse cx="0" cy="-15" rx="13" ry="15" fill="#F2A65A"/><ellipse cx="-1" cy="-11" rx="7" ry="9" fill="#FCE3C4"/><circle cx="0" cy="-37" r="12" fill="#F2A65A"/><path d="M-11 -42 L-9 -55 L-2 -47 Z" fill="#F2A65A"/><path d="M11 -42 L9 -55 L2 -47 Z" fill="#F2A65A"/><path d="M-8 -45 L-7 -51 L-4 -47 Z" fill="#F7B8A8"/><path d="M8 -45 L7 -51 L4 -47 Z" fill="#F7B8A8"/><circle cx="-4.5" cy="-38" r="1.8" fill="#3B2B20"/><circle cx="4.5" cy="-38" r="1.8" fill="#3B2B20"/><path d="M-2 -33 Q0 -31 2 -33" fill="none" stroke="#3B2B20" stroke-width="1.2"/><path d="M-6 -36 l-8 -1 M-6 -34 l-8 2 M6 -36 l8 -1 M6 -34 l8 2" stroke="#C97A3A" stroke-width="0.8"/><path d="M-6 -24 q-3 -4 -1 -8 M2 -26 q4 -3 6 0" fill="none" stroke="#E08A3C" stroke-width="2"/>';
+var DOG = '<path d="M-10 -10 Q-22 -16 -20 -26" fill="none" stroke="#E2CBA4" stroke-width="5" stroke-linecap="round"/><ellipse cx="0" cy="-15" rx="13" ry="15" fill="#F3E3C7" stroke="#D8C29C" stroke-width="1.5"/><circle cx="0" cy="-37" r="12.5" fill="#F3E3C7" stroke="#D8C29C" stroke-width="1.5"/><path d="M-11 -44 Q-20 -40 -15 -26 Q-9 -32 -8 -42 Z" fill="#B07A4F"/><path d="M11 -44 Q20 -40 15 -26 Q9 -32 8 -42 Z" fill="#B07A4F"/><ellipse cx="0" cy="-32" rx="6" ry="4.5" fill="#FFF8EC"/><ellipse cx="0" cy="-34" rx="2.6" ry="2" fill="#3B2B20"/><circle cx="-5" cy="-40" r="1.8" fill="#3B2B20"/><circle cx="5" cy="-40" r="1.8" fill="#3B2B20"/><path d="M-2 -30 Q0 -28 2 -30" fill="none" stroke="#3B2B20" stroke-width="1.2"/><circle cx="-7" cy="-17" r="3" fill="#E8C89A"/>';
+var FISH = '<ellipse cx="0" cy="-12" rx="16" ry="9" fill="#7FB3E0" stroke="#4E86BA" stroke-width="2"/><path d="M14 -12 L27 -21 L27 -3 Z" fill="#7FB3E0" stroke="#4E86BA" stroke-width="2" stroke-linejoin="round"/><circle cx="-8" cy="-14" r="2" fill="#24384D"/><path d="M-2 -18 Q2 -12 -2 -6" fill="none" stroke="#4E86BA" stroke-width="1.5"/>';
+var BONE = '<path d="M-14 -16 h28 a6 6 0 1 1 4 -6 a6 6 0 1 1 0 12 a6 6 0 1 1 -4 -6 h-28 a6 6 0 1 1 -4 6 a6 6 0 1 1 0 -12 a6 6 0 1 1 4 6 z" fill="#FFFDF7" stroke="#C9AE86" stroke-width="2" stroke-linejoin="round"/>';
+var BOWL = '<ellipse cx="0" cy="34" rx="78" ry="12" fill="#8A5A36" opacity="0.35"/><path d="M-74 0 Q-70 40 -30 50 L30 50 Q70 40 74 0 Z" fill="#FFFFFF" stroke="#E3CDBF" stroke-width="2"/><path d="M-60 22 Q0 34 60 22" fill="none" stroke="#B5523B" stroke-width="3"/><path d="M-52 30 Q0 40 52 30" fill="none" stroke="#B5523B" stroke-width="1.5" opacity="0.6"/><ellipse cx="0" cy="0" rx="74" ry="14" fill="#F5EDE6" stroke="#E3CDBF" stroke-width="2"/><ellipse cx="0" cy="2" rx="64" ry="10" fill="#C98A6E"/><circle cx="-22" cy="1" r="8" fill="#FFFFFF"/><circle cx="16" cy="3" r="7" fill="#F9D7DA"/><circle cx="34" cy="-1" r="6" fill="#FFFFFF"/>';
+var VB = {cat: [-20, -58, 50, 60], dog: [-25, -58, 50, 60], fish: [-20, -28, 50, 30], bone: [-26, -30, 52, 30], bowl: [-80, -16, 160, 72]};
+var GFISH = FISH.split('#7FB3E0').join('#F5C842').split('#4E86BA').join('#B8871F');
+var GBONE = BONE.split('#FFFDF7').join('#F7D560').split('#C9AE86').join('#B8871F');
+VB.gfish = VB.fish; VB.gbone = VB.bone;
+var SRC = {cat: CAT, dog: DOG, fish: FISH, bone: BONE, gfish: GFISH, gbone: GBONE, bowl: BOWL};
+var IMG = {};
+Object.keys(SRC).forEach(function (k) {
+  var v = VB[k];
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + v.join(' ') + '" width="' + v[2] * 4 + '" height="' + v[3] * 4 + '">' + SRC[k] + '</svg>';
+  var im = new Image();
+  im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  IMG[k] = im;
+});
+function inlineSvg(k, size) {
+  var v = VB[k];
+  return '<svg width="' + size + '" height="' + size + '" viewBox="' + (k === 'cat' ? '-17 -58 34 34' : k === 'dog' ? '-17 -58 34 34' : v.join(' ')) + '" aria-hidden="true">' + SRC[k] + '</svg>';
+}
+var HOLE_ICON = '<svg width="34" height="22" viewBox="-20 -14 40 20" aria-hidden="true"><ellipse cx="0" cy="-4" rx="16" ry="7" fill="#B08A63"/><ellipse cx="0" cy="-3" rx="13" ry="5.5" fill="#3B2618"/></svg>';
+function heart(full) {
+  return '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="' + (full ? '#B5523B' : 'none') + '" stroke="#B5523B" stroke-width="2" stroke-linejoin="round"/></svg>';
+}
+
+// ---------- geometry ----------
+function yOf(d) { return HZ + 4700 / (d + 10); }
+function tOf(y) { return (H - y) / (H - HZ); }
+function edges(y) { var t = tOf(y); return [40 + 122 * t, 350 - 122 * t]; }
+function laneX(l, y) { var e = edges(y); return e[0] + (e[1] - e[0]) * (0.25 + 0.5 * l); }
+function sc(y) { return 1 - 0.8 * tOf(y); }
+function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+function lerp(a, b, t) { return a + (b - a) * t; }
+function ease(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
+
+// ---------- canvas ----------
+var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+var ui = document.getElementById('ui');
+var view = {s: 1, ox: 0, oy: 0, dpr: 1, vw: 0, vh: 0};
+function resize() {
+  var vw = window.innerWidth, vh = window.innerHeight;
+  var dpr = Math.min(window.devicePixelRatio || 1, 3);
+  var s = Math.min(vw / W, vh / H);
+  view = {s: s, ox: (vw - W * s) / 2, oy: (vh - H * s) / 2, dpr: dpr, vw: vw, vh: vh};
+  cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr);
+  cv.style.width = vw + 'px'; cv.style.height = vh + 'px';
+  ui.style.transform = 'translate(' + view.ox + 'px,' + view.oy + 'px) scale(' + s + ')';
+}
+window.addEventListener('resize', resize);
+resize();
+
+// ---------- sound ----------
+var AC = null, soundOn = lsGet(KEY_SOUND, true);
+function ac() {
+  if (!soundOn) return null;
+  try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { AC = null; }
+  return AC;
+}
+function tone(f1, f2, dur, type, vol) {
+  var a = ac(); if (!a) return;
+  try {
+    var o = a.createOscillator(), g = a.createGain(), t = a.currentTime;
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(vol || .18, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + .02);
+  } catch (e) {}
+}
+var SFX = {
+  pop: function () { tone(520, 980, .12, 'sine', .16); },
+  bonus: function () { tone(700, 1400, .16, 'triangle', .12); },
+  thud: function () { tone(180, 60, .25, 'triangle', .3); },
+  fall: function () { tone(600, 120, .5, 'sine', .2); },
+  tick: function () { tone(880, 880, .08, 'square', .06); },
+  go: function () { tone(660, 1320, .2, 'triangle', .14); },
+  plop: function () { tone(300, 900, .18, 'sine', .22); setTimeout(function () { tone(500, 200, .2, 'sine', .14); }, 120); }
+};
+function vib(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+
+// ---------- game state ----------
+var G = null;
+function newGame() {
+  G = {state: 'count', level: 0, lives: 2, score: 0, levels: [],
+       totals: {fish: 0, bone: 0, holes: 0, rebal: 0, gold: 0, maxCombo: 0, holesSeen: 0, holesStepped: 0},
+       startedAt: Date.now(), paused: false};
+  startLevel(0);
+  try { window.dispatchEvent(new CustomEvent('miaplay:start', {detail: {gameId: GAME_ID}})); } catch (e) {}
+}
+function startLevel(i) {
+  G.level = i;
+  G.lv = {fish: 0, bone: 0, holes: 0, rebal: 0, gold: 0, maxCombo: 0, holesSeen: 0, holesStepped: 0, foodPts: 0, score: 0, food: 0, arrive: 0, zone: ''};
+  G.combo = 0; G.fever = false;
+  G.timeLeft = LEVEL_TIME; G.dist = 0; G.objs = []; G.bal = 0; G.angle = 0;
+  G.lane = 0; G.laneP = 0; G.inv = 0; G.ramp = 1; G.pops = []; G.warn = false;
+  G.streak = null; G.nextHole = -1; G.prevHole = -1;
+  G.bowlD = null; G.arriveT = 0; G.landT = -1; G.fall = null; G.back = 0;
+  var L = LV[i];
+  G.gusts = [];
+  for (var w = 0; w < L.winds; w++) G.gusts.push({at: 7 + w * (14 / L.winds) + Math.random() * 2.5, dir: Math.random() < .5 ? -1 : 1, st: 'wait'});
+  for (var d = 34; d < SPAWN_D; d += L.speed * L.beat) spawnBeat(d);
+  G.beatT = L.beat;
+  beginCount();
+}
+function beginCount() { G.state = 'count'; G.countT = COUNT_TIME + .001; G.lastN = 0; }
+function curLane() { return G.laneP < .5 ? 0 : 1; }
+function randFood() { return Math.random() < .5 ? 'fish' : 'bone'; }
+function r2() { return Math.random() < .5 ? 0 : 1; }
+function feverWindow(d) {
+  var arrive = (d - CONTACT) / LV[G.level].speed;
+  var left = G.timeLeft - arrive;
+  return left > 0 && left <= FEVER_TIME + .2;
+}
+function spawnBeat(d) {
+  var L = LV[G.level], a = [null, null];
+  if (feverWindow(d)) {
+    var ff = r2(); a[ff] = 'fish'; a[1 - ff] = 'bone';
+    for (var q = 0; q < 2; q++) if (Math.random() < .15) a[q] = 'g' + a[q];
+    for (var m = 0; m < 2; m++) { G.objs.push({kind: a[m], lane: m, d: d, pd: d, done: false, ph: Math.random() * 6, fever: true}); G.lv.food++; }
+    G.prevHole = -1; G.nextHole = -1; G.streak = null;
+    return;
+  }
+  var sb = -1;
+  if (G.nextHole >= 0) { a[G.nextHole] = 'hole'; G.nextHole = -1; if (Math.random() < .5) a[1 - (a[0] === 'hole' ? 0 : 1)] = randFood(); }
+  else if (G.streak && G.streak.n > 0) { a[G.streak.lane] = G.streak.kind; sb = G.streak.lane; G.streak.n--; if (Math.random() < .35) a[1 - G.streak.lane] = 'hole'; }
+  else if (L.streak && Math.random() < L.streak * .3) { G.streak = {lane: r2(), kind: randFood(), n: 2}; a[G.streak.lane] = G.streak.kind; sb = G.streak.lane; }
+  else if (Math.random() < L.hole) {
+    var hl = r2(); a[hl] = 'hole';
+    if (Math.random() < L.food * .5) a[1 - hl] = randFood();
+    if (L.holeRun && Math.random() < L.holeRun) G.nextHole = hl;
+  } else if (Math.random() < L.food) {
+    if (Math.random() < L.both) { var fl = r2(); a[fl] = 'fish'; a[1 - fl] = 'bone'; }
+    else a[r2()] = randFood();
+  }
+  if (a[0] === 'hole' && a[1] === 'hole') a[1] = null;
+  // level 1: give room after a hole in the other lane
+  if (G.level === 0 && G.prevHole >= 0) { for (var k = 0; k < 2; k++) if (a[k] === 'hole' && k !== G.prevHole) a[k] = null; }
+  G.prevHole = a[0] === 'hole' ? 0 : a[1] === 'hole' ? 1 : -1;
+  for (var g = 0; g < 2; g++) if ((a[g] === 'fish' || a[g] === 'bone') && g !== sb && Math.random() < L.gold) a[g] = 'g' + a[g];
+  for (var l = 0; l < 2; l++) if (a[l]) {
+    G.objs.push({kind: a[l], lane: l, d: d, pd: d, done: false, ph: Math.random() * 6});
+    if (a[l] !== 'hole') G.lv.food++;
+  }
+}
+function addScore(n) { var before = G.score; G.score = Math.max(0, G.score + n); G.lv.score += G.score - before; }
+function pop(text, x, y, bad) { G.pops.push({text: text, x: x, y: y, t: 0, bad: !!bad}); }
+function ballX() { return lerp(laneX(0, PY), laneX(1, PY), G.laneP); }
+function setLane(l) {
+  if (!G || G.paused) return;
+  if (G.state !== 'run' && G.state !== 'count') return;
+  G.lane = l;
+}
+
+function hit(o) {
+  o.done = true;
+  var bx = ballX();
+  if (o.kind === 'hole') {
+    if (G.inv > 0) { o.done = false; o.ghost = true; return; }
+    G.state = 'stuck'; G.stuckT = STUCK_TIME;
+    G.lv.holes++; addScore(-15); pop('-15', bx + 30, 650, true); breakCombo();
+    SFX.thud(); vib(40); say('卡進坑洞了，貓狗下來推');
+    return;
+  }
+  var gold = o.kind.charAt(0) === 'g', fk = gold ? o.kind.slice(1) : o.kind;
+  var delta = (fk === 'fish' ? -1 : 1) * (gold ? GOLD_D : BONE_D);
+  var before = G.bal;
+  G.bal = clamp(G.bal + delta, -120, 120);
+  G.lv[fk]++; if (gold) G.lv.gold++;
+  if (Math.abs(G.bal) <= SAFE) G.combo++; else G.combo = 0;
+  G.lv.maxCombo = Math.max(G.lv.maxCombo, G.combo);
+  var mult = comboMult(), pts = (gold ? 30 : 10) * mult * (o.fever ? 2 : 1);
+  addScore(pts); G.lv.foodPts += pts; pop('+' + pts, bx - 40, 600);
+  SFX.pop();
+  if (gold) setTimeout(SFX.bonus, 30);
+  if (G.combo === 3 || G.combo === 6) { pop('連擊 ×' + mult, bx + 20, 520); setTimeout(SFX.bonus, 90); vib(20); }
+  if (before !== 0 && Math.abs(G.bal) < Math.abs(before)) { addScore(5); G.lv.rebal++; pop('回正 +5', bx + 10, 560); setTimeout(SFX.bonus, 60); }
+  if (Math.abs(G.bal) >= FALL) startFall();
+}
+function comboMult() { return G.combo >= 6 ? 3 : G.combo >= 3 ? 2 : 1; }
+function breakCombo() { G.combo = 0; }
+function startFall() {
+  G.state = 'fall'; breakCombo();
+  var side = G.bal < 0 ? -1 : 1;
+  // start point = animal's position on the plank, in screen coords
+  var a = G.angle * Math.PI / 180, px = ballX(), py = PY - BR + 2, ox = side * 70, oy = -10;
+  G.fall = {side: side, t: 0, sx: px + ox * Math.cos(a) - oy * Math.sin(a), sy: py + ox * Math.sin(a) + oy * Math.cos(a),
+            ex: side < 0 ? 36 : 354, ey: 812, shown: false};
+  G.lives--;
+  SFX.fall(); vib([60, 40, 60]);
+  say((side < 0 ? '貓咪' : '狗狗') + '滑下來了，剩 ' + G.lives + ' 條命');
+}
+function startArrive() {
+  G.state = 'arrive'; G.fever = false; G.wind = 0; G.timeLeft = 0; G.arriveT = 0; G.bowlD = SPAWN_D; G.landT = -1;
+  G.objs = G.objs.filter(function (o) { return o.d < 6 && o.d > -6; });
+  G.arriveX0 = ballX();
+  setTip('');
+}
+
+// ---------- update ----------
+var lastTs = 0, goT = 0;
+function update(dt) {
+  if (!G || G.paused) return;
+  var L = LV[G.level];
+  // lane easing
+  G.laneP += clamp(G.lane - G.laneP, -dt * 7, dt * 7);
+  // plank angle easing + display
+  var target = clamp(G.bal, -FALL, FALL) / FALL * 28;
+  if (G.state === 'fall') target = G.fall.side * 32;
+  G.angle += (target - G.angle) * Math.min(1, dt * 8);
+  G.pops.forEach(function (p) { p.t += dt; });
+  G.pops = G.pops.filter(function (p) { return p.t < 1; });
+  if (goT > 0) goT -= dt;
+
+  if (G.state === 'count') {
+    G.countT -= dt;
+    if (G.back > 0) G.back -= dt;
+    var n = Math.ceil(G.countT);
+    if (n !== G.lastN && n > 0) { G.lastN = n; SFX.tick(); }
+    if (G.countT <= 0) { G.state = 'run'; goT = .6; SFX.go(); }
+  } else if (G.state === 'run' || G.state === 'stuck' || G.state === 'arrive') {
+    if (G.state !== 'arrive') G.timeLeft -= dt;
+    var moving = G.state === 'run' || G.state === 'arrive';
+    if (G.state === 'run') G.ramp = Math.min(1, G.ramp + dt * 1.4);
+    var v = moving ? L.speed * (1 + .15 * (1 - Math.max(0, G.timeLeft) / LEVEL_TIME)) * G.ramp : 0;
+    G.dist += v * dt;
+    for (var i = 0; i < G.objs.length; i++) { var o = G.objs[i]; o.pd = o.d; o.d -= v * dt; }
+    G.objs = G.objs.filter(function (o) { return o.d > -9; });
+    if (G.state === 'run') {
+      G.inv = Math.max(0, G.inv - dt);
+      G.beatT -= dt;
+      if (G.beatT <= 0) {
+        G.beatT += feverWindow(SPAWN_D) ? L.beat * .75 : L.beat;
+        var reach = (SPAWN_D - CONTACT) / L.speed;
+        if (G.timeLeft > reach + .3) spawnBeat(SPAWN_D);
+      }
+      var cl = curLane();
+      for (var j = 0; j < G.objs.length; j++) {
+        var ob = G.objs[j];
+        if (!ob.done && !ob.ghost && ob.pd > CONTACT && ob.d <= CONTACT) {
+          if (ob.kind === 'hole') { G.lv.holesSeen++; if (ob.lane === cl) G.lv.holesStepped++; }
+          if (ob.lane === cl) { hit(ob); if (G.state !== 'run') break; }
+        }
+      }
+      G.objs = G.objs.filter(function (o) { return o.d > -9 && !(o.done && o.kind !== 'hole'); });
+      var windTip = '';
+      if (G.state === 'run') {
+        var el = LEVEL_TIME - G.timeLeft;
+        for (var gi = 0; gi < G.gusts.length; gi++) {
+          var gu = G.gusts[gi];
+          if (gu.st === 'wait' && el >= gu.at - 1.3) { gu.st = 'warn'; SFX.tick(); }
+          if (gu.st === 'warn' && el >= gu.at) gu.st = 'blow';
+          if (gu.st === 'blow' && el >= gu.at + WIND_LEN) gu.st = 'done';
+          if (gu.st === 'warn') windTip = gu.dir > 0 ? '風要從左邊吹來了！→' : '← 風要從右邊吹來了！';
+          if (gu.st === 'blow') { G.bal = clamp(G.bal + gu.dir * WIND_RATE * dt, -120, 120); windTip = gu.dir > 0 ? '呼——往狗那邊吹 →' : '← 呼——往貓那邊吹'; }
+        }
+        G.wind = 0; for (var gj = 0; gj < G.gusts.length; gj++) if (G.gusts[gj].st === 'warn' || G.gusts[gj].st === 'blow') G.wind = G.gusts[gj].dir * (G.gusts[gj].st === 'blow' ? 1 : .4);
+        if (Math.abs(G.bal) > SAFE && G.combo) breakCombo();
+        if (Math.abs(G.bal) >= FALL) startFall();
+      }
+      var wasFever = G.fever;
+      G.fever = G.state === 'run' && G.timeLeft <= FEVER_TIME && G.timeLeft > 0;
+      if (G.fever && !wasFever) { SFX.go(); vib(30); say('湯圓衝刺！分數兩倍'); }
+      var danger = Math.abs(G.bal) >= CARE;
+      if (danger && !G.warn && G.state === 'run') { vib(50); }
+      G.warn = danger && G.state === 'run';
+      setTip(G.state === 'run' && danger ? (G.bal > 0 ? '狗這邊太重了！快去吃魚' : '貓這邊太重了！快去吃骨頭') : windTip);
+      if (G.state === 'run' && G.timeLeft <= 0) startArrive();
+    } else if (G.state === 'stuck') {
+      G.stuckT -= dt;
+      setTip('卡住了！嘿咻、嘿咻');
+      if (G.timeLeft < 0) G.timeLeft = 0;
+      if (G.stuckT <= 0) {
+        setTip('');
+        G.objs.forEach(function (o) { if (o.kind === 'hole' && o.d <= CONTACT + .01 && o.d > CONTACT - 2) o.ghost = true; });
+        if (G.timeLeft <= 0) startArrive(); else { G.state = 'run'; G.ramp = .3; G.inv = .8; }
+      }
+    } else if (G.state === 'arrive') {
+      G.arriveT += dt;
+      var finalD = FINAL_D;
+      if (G.landT < 0) {
+        G.bowlD = Math.max(finalD, G.bowlD - L.speed * 1.3 * dt);
+        if (G.bowlD <= 18) G.laneP = clamp(G.laneP, 0, 1);
+        if (G.bowlD <= finalD) { G.landT = 0; }
+      } else {
+        var was = G.landT; G.landT += dt;
+        if (was < .45 && G.landT >= .45) { SFX.plop(); vib(30); }
+        if (was < 1.3 && G.landT >= 1.3) finishLevel();
+      }
+    }
+  } else if (G.state === 'fall') {
+    G.fall.t += dt;
+    if (G.fall.t > .9 && !G.fall.shown) { G.fall.shown = true; showLifeLost(); }
+  }
+}
+
+// ---------- drawing ----------
+function img(k, x, y, s, rot) {
+  var im = IMG[k], v = VB[k];
+  if (!im.complete || !im.naturalWidth) return;
+  ctx.save(); ctx.translate(x, y); if (rot) ctx.rotate(rot); ctx.scale(s, s);
+  ctx.drawImage(im, v[0], v[1], v[2], v[3]);
+  ctx.restore();
+}
+function drawTable(dist) {
+  var L = -view.ox / view.s - 10, R = W + view.ox / view.s + 10, T = -view.oy / view.s - 10, B = H + view.oy / view.s + 10;
+  ctx.fillStyle = '#FDE6DB'; ctx.fillRect(L, T, R - L, HZ - 18 - T);
+  ctx.fillStyle = '#F8D3C3'; ctx.fillRect(L, HZ - 40, R - L, 22);
+  ctx.fillStyle = '#C99464'; ctx.fillRect(L, HZ - 18, R - L, B - HZ + 18);
+  ctx.fillStyle = '#A87445'; ctx.fillRect(L, HZ - 18, R - L, 6);
+  ctx.strokeStyle = '#A87445';
+  var S = 9, off = dist % S;
+  for (var d = -S - off + S; d < 160; d += S) {
+    var y = yOf(d - 0.0001); if (y > H + 20 || d < -9) continue;
+    ctx.lineWidth = 0.6 + (y - HZ) / 400; ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(R, y); ctx.stroke();
+  }
+}
+function drawRoad(dist) {
+  ctx.fillStyle = '#FBF3E6';
+  ctx.beginPath(); ctx.moveTo(40 - 122 * tOf(H + 120), H + 120); ctx.lineTo(350 + 122 * -tOf(H + 120), H + 120);
+  ctx.lineTo(228, HZ); ctx.lineTo(162, HZ); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#E2C59E'; ctx.lineWidth = 5;
+  var eb = edges(H + 120);
+  ctx.beginPath(); ctx.moveTo(eb[0], H + 120); ctx.lineTo(162, HZ); ctx.moveTo(eb[1], H + 120); ctx.lineTo(228, HZ); ctx.stroke();
+  ctx.strokeStyle = '#DDB98C'; ctx.lineCap = 'round';
+  var P = 8, off = dist % P;
+  for (var d = -8 - off; d < SPAWN_D; d += P) {
+    if (d + 3.2 < -7) continue;
+    var y1 = yOf(Math.max(-7, d)), y2 = yOf(d + 3.2);
+    if (y2 > H + 40) continue;
+    ctx.lineWidth = 1 + 4 * sc(Math.min(y1, H));
+    ctx.beginPath(); ctx.moveTo(195, Math.min(y1, H + 60)); ctx.lineTo(195, y2); ctx.stroke();
+  }
+  ctx.lineCap = 'butt';
+}
+function drawHole(x, y) {
+  var e = edges(y), rx = (e[1] - e[0]) * .19, ry = rx * .4;
+  ctx.fillStyle = '#B08A63'; ctx.beginPath(); ctx.ellipse(x, y, rx + 3, ry + 2, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#3B2618'; ctx.beginPath(); ctx.ellipse(x, y + 1, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#24160D'; ctx.beginPath(); ctx.ellipse(x, y - ry * .35, rx * .8, ry * .45, 0, 0, Math.PI * 2); ctx.fill();
+}
+function drawObj(o, t) {
+  if (o.d < -9) return;
+  var y = yOf(o.d); if (y > H + 60) return;
+  var x = laneX(o.lane, y);
+  if (o.kind === 'hole') { drawHole(x, y); return; }
+  var k = sc(y) * 1.15, bob = Math.sin(t * 4 + o.ph) * 3 * k;
+  ctx.fillStyle = 'rgba(138,90,54,.25)'; ctx.beginPath(); ctx.ellipse(x, y, 16 * k, 4 * k, 0, 0, Math.PI * 2); ctx.fill();
+  img(o.kind, x, y - 4 * k + bob, k, 0);
+  if (o.kind.charAt(0) === 'g') {
+    var r = 5 * k * (0.7 + 0.3 * Math.sin(t * 8 + o.ph)), gx = x + 14 * k, gy = y - 26 * k + bob;
+    ctx.fillStyle = '#FFF6C8'; ctx.beginPath(); ctx.moveTo(gx, gy - r * 2); ctx.lineTo(gx + r * .5, gy - r * .5); ctx.lineTo(gx + r * 2, gy); ctx.lineTo(gx + r * .5, gy + r * .5);
+    ctx.lineTo(gx, gy + r * 2); ctx.lineTo(gx - r * .5, gy + r * .5); ctx.lineTo(gx - r * 2, gy); ctx.lineTo(gx - r * .5, gy - r * .5); ctx.closePath(); ctx.fill();
+  }
+}
+function drawBall(x, y, dist, clipY) {
+  ctx.save();
+  if (clipY) { ctx.beginPath(); ctx.rect(-50, -50, W + 100, clipY + 50); ctx.clip(); }
+  if (!clipY) { ctx.fillStyle = 'rgba(107,69,39,.35)'; ctx.beginPath(); ctx.ellipse(x, y + BR - 2, BR * .95, 8, 0, 0, Math.PI * 2); ctx.fill(); }
+  var g = ctx.createRadialGradient(x - BR * .3, y - BR * .4, 2, x, y, BR * 1.05);
+  g.addColorStop(0, '#FFFFFF'); g.addColorStop(.7, '#F7F1E8'); g.addColorStop(1, '#E6D9C7');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, BR, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#E2D5C2'; ctx.lineWidth = 1.5; ctx.stroke();
+  // rolling marks
+  ctx.save(); ctx.beginPath(); ctx.arc(x, y, BR - 1, 0, Math.PI * 2); ctx.clip();
+  ctx.strokeStyle = 'rgba(214,198,178,.7)'; ctx.lineWidth = 2;
+  var span = BR * 2.4, off = (dist * 9) % span;
+  for (var k = -1; k < 2; k++) {
+    var yy = y - BR + off + k * span;
+    ctx.beginPath(); ctx.ellipse(x, yy, BR * .55, 5, 0, 0, Math.PI); ctx.stroke();
+  }
+  ctx.restore();
+  ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.ellipse(x - BR * .35, y - BR * .4, BR * .22, BR * .13, -0.5, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+function drawPlank(x, y, angDeg, showCat, showDog, wob) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(angDeg * Math.PI / 180);
+  ctx.fillStyle = '#9C6B43'; ctx.strokeStyle = '#7A4E2E'; ctx.lineWidth = 1.5;
+  roundRect(-92, -10, 184, 11, 4); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = '#B4804F'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-80, -5); ctx.lineTo(80, -5); ctx.stroke();
+  if (showCat) img('cat', -70, -10, 1, wob || 0);
+  if (showDog) img('dog', 70, -10, 1, -(wob || 0));
+  ctx.restore();
+}
+function roundRect(x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h); ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+}
+function drawSparkles(cx, cy, t) {
+  ctx.fillStyle = '#F5DE7A';
+  [[-105, -90, 6], [105, -100, 7], [-75, -150, 4], [75, -150, 5], [0, -120, 5]].forEach(function (p, i) {
+    var r = p[2] * (0.6 + 0.4 * Math.sin(t * 6 + i)), x = cx + p[0], y = cy + p[1];
+    ctx.beginPath(); ctx.moveTo(x, y - r * 2); ctx.lineTo(x + r * .5, y - r * .5); ctx.lineTo(x + r * 2, y); ctx.lineTo(x + r * .5, y + r * .5);
+    ctx.lineTo(x, y + r * 2); ctx.lineTo(x - r * .5, y + r * .5); ctx.lineTo(x - r * 2, y); ctx.lineTo(x - r * .5, y - r * .5); ctx.closePath(); ctx.fill();
+  });
+}
+var clock = 0;
+function drawScene() {
+  var dist = G ? G.dist : clock * 10;
+  drawTable(dist); drawRoad(dist);
+  if (!G) {
+    img('bowl', 195, 262, .35, 0);
+    drawBall(195, 560, clock * 4); drawPlank(195, 560 - BR + 2, Math.sin(clock * 1.5) * 4, true, true, 0);
+    return;
+  }
+  // far bowl hint during play
+  if (G.state !== 'arrive') img('bowl', 195, 246, .22, 0);
+  var objs = G.objs.slice().sort(function (a, b) { return b.d - a.d; });
+  var holeUnder = null;
+  objs.forEach(function (o) {
+    if (G.state === 'stuck' && o.kind === 'hole' && o.done) { holeUnder = o; }
+    drawObj(o, clock);
+  });
+  var bx = ballX(), wob = reduceMotion ? 0 : Math.sin(clock * 6) * .02;
+  if (G.state === 'arrive' || G.state === 'levelEnd' || G.state === 'intro') {
+    var yb = yOf(G.bowlD), kb = sc(yb) * 1.55;
+    img('bowl', 195, yb, kb, 0);
+    if (G.landT < 0) {
+      var tx = G.bowlD < 20 ? ease(1 - (G.bowlD - FINAL_D) / (20 - FINAL_D)) : 0;
+      var x = lerp(G.arriveX0, 195, tx);
+      drawBall(x, PY, G.dist); drawPlank(x, PY - BR + 2, G.angle, true, true, wob);
+    } else {
+      var lt = Math.min(1, G.landT / .45);
+      var by = lerp(PY, yb - 6, ease(lt)) - Math.sin(Math.PI * lt) * 90;
+      drawBall(195, by, G.dist + G.landT * 10, lt >= 1 ? yb + 6 : 0);
+      drawPlank(195, by - BR + 2, G.angle, true, true, 0);
+      if (lt >= 1) {
+        var sp = clamp((G.landT - .45) / .5, 0, 1);
+        if (sp < 1) {
+          ctx.strokeStyle = 'rgba(201,138,110,' + (1 - sp) + ')'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(150, yb + 4); ctx.quadraticCurveTo(140 - sp * 10, yb - 16 - sp * 14, 146, yb - 28 - sp * 10);
+          ctx.moveTo(240, yb + 4); ctx.quadraticCurveTo(250 + sp * 10, yb - 16 - sp * 14, 244, yb - 28 - sp * 10); ctx.stroke(); ctx.lineCap = 'butt';
+        }
+        if (Math.abs(G.bal) <= SAFE) drawSparkles(195, yb, clock);
+      }
+    }
+  } else if (G.state === 'stuck') {
+    var hy = yOf(CONTACT);
+    var sinkT = clamp((STUCK_TIME - G.stuckT) / .2, 0, 1), outT = clamp((.3 - G.stuckT) / .3, 0, 1);
+    var sink = 14 * ease(sinkT) * (1 - ease(outT));
+    if (outT <= 0) {
+      ctx.save(); ctx.translate(bx, 676); ctx.rotate(-.07); ctx.fillStyle = '#9C6B43'; ctx.strokeStyle = '#7A4E2E'; ctx.lineWidth = 1.5;
+      roundRect(-92, -6, 184, 10, 4); ctx.fill(); ctx.stroke(); ctx.restore();
+    }
+    drawBall(bx, PY + sink, G.dist, hy + 3);
+    if (outT > 0) {
+      drawPlank(bx, PY + sink - BR + 2, G.angle, true, true, 0);
+    } else {
+      var push = Math.sin(clock * 14) * .08;
+      img('cat', bx - 52, 768, 1, .25 + push);
+      img('dog', bx + 52, 768, 1, -.25 - push);
+      ctx.strokeStyle = '#7FB3E0'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(bx - 30, 708); ctx.lineTo(bx - 24, 700); ctx.moveTo(bx + 30, 708); ctx.lineTo(bx + 24, 700); ctx.stroke(); ctx.lineCap = 'butt';
+    }
+  } else if (G.state === 'fall' || (G.state === 'count' && G.fall && G.back > 0)) {
+    var f = G.fall, side = f.side;
+    drawBall(bx, PY, G.dist);
+    var showCat = side > 0, showDog = side < 0;
+    drawPlank(bx, PY - BR + 2, G.angle, showCat, showDog, 0);
+    var k = 'cat'; if (side > 0) k = 'dog';
+    var ax, ay, rot;
+    if (G.state === 'fall') {
+      var ft = clamp(f.t / .8, 0, 1);
+      ax = lerp(f.sx, f.ex, ft); ay = lerp(f.sy, f.ey, ease(ft)) - Math.sin(Math.PI * ft) * 40; rot = side * (1 - ft) * .6;
+      if (ft >= 1) { ay += Math.abs(Math.sin(clock * 3)) * -2; }
+    } else {
+      var bt = 1 - clamp(G.back / .6, 0, 1);
+      var a = G.angle * Math.PI / 180, ox = side * 70, oy = -10;
+      var tx2 = bx + ox * Math.cos(a) - oy * Math.sin(a), ty2 = PY - BR + 2 + ox * Math.sin(a) + oy * Math.cos(a);
+      ax = lerp(f.ex, tx2, bt); ay = lerp(f.ey, ty2, bt) - Math.sin(Math.PI * bt) * 50; rot = 0;
+    }
+    img(k, ax, ay, 1, rot);
+  } else {
+    if (G.state === 'run' && G.ramp > .9) {
+      ctx.strokeStyle = 'rgba(255,248,236,.8)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+      var ph = (clock * 8) % 1;
+      ctx.globalAlpha = 1 - ph;
+      ctx.beginPath(); ctx.moveTo(bx - 12, PY + 44 + ph * 8); ctx.lineTo(bx - 20, PY + 58 + ph * 8);
+      ctx.moveTo(bx, PY + 46 + ph * 8); ctx.lineTo(bx, PY + 62 + ph * 8);
+      ctx.moveTo(bx + 12, PY + 44 + ph * 8); ctx.lineTo(bx + 20, PY + 58 + ph * 8); ctx.stroke();
+      ctx.globalAlpha = 1; ctx.lineCap = 'butt';
+    }
+    var flick = G.inv > 0 && Math.floor(clock * 10) % 2 === 0 ? .55 : 1;
+    ctx.globalAlpha = flick;
+    drawBall(bx, PY, G.dist); drawPlank(bx, PY - BR + 2, G.angle + (reduceMotion ? 0 : Math.sin(clock * 5) * .6), true, true, wob);
+    ctx.globalAlpha = 1;
+  }
+  if (G.wind) {
+    ctx.strokeStyle = 'rgba(255,255,255,' + (Math.abs(G.wind) > .5 ? .75 : .4) + ')'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    for (var wi = 0; wi < 7; wi++) {
+      var wy = 300 + wi * 55 + (wi % 2) * 18, span = 260, ph2 = ((clock * 420 * Math.abs(G.wind) + wi * 97) % (W + span)) - span / 2;
+      var wx = G.wind > 0 ? ph2 : W - ph2;
+      ctx.beginPath(); ctx.moveTo(wx, wy); ctx.lineTo(wx + (G.wind > 0 ? -70 : 70), wy); ctx.stroke();
+    }
+    ctx.lineCap = 'butt';
+  }
+  // score pops
+  G.pops.forEach(function (p) {
+    var a = 1 - p.t, y = p.y - p.t * 40;
+    ctx.globalAlpha = Math.max(0, a);
+    ctx.font = '800 ' + (p.text.length > 4 ? 15 : 20) + 'px Nunito, "Noto Sans TC", sans-serif';
+    var w = ctx.measureText(p.text).width + 20;
+    ctx.fillStyle = '#fff'; roundRect(p.x - w / 2, y - 15, w, 28, 14); ctx.fill();
+    ctx.strokeStyle = p.bad ? '#8A3B28' : '#2E5E43'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = p.bad ? '#8A3B28' : '#2E5E43'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(p.text, p.x, y);
+    ctx.globalAlpha = 1;
+  });
+  if (G.warn) {
+    ctx.strokeStyle = '#B5523B'; ctx.globalAlpha = reduceMotion ? .55 : .35 + .3 * Math.abs(Math.sin(clock * 6));
+    ctx.lineWidth = 10; ctx.strokeRect(5, 5, W - 10, H - 10); ctx.globalAlpha = 1;
+  }
+  if (G.state === 'count' || G.paused || G.state === 'fall' || G.state === 'intro') {
+    ctx.fillStyle = 'rgba(90,70,50,.3)'; ctx.fillRect(-view.ox / view.s - 10, -view.oy / view.s - 10, W + 2 * view.ox / view.s + 20, H + 2 * view.oy / view.s + 20);
+  }
+}
+function frame(ts) {
+  requestAnimationFrame(frame);
+  var dt = lastTs ? Math.min(.05, (ts - lastTs) / 1000) : 0; lastTs = ts;
+  if (!G || !G.paused) clock += dt;
+  update(dt);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#FDE6DB'; ctx.fillRect(0, 0, cv.width, cv.height);
+  var s = view.s * view.dpr;
+  ctx.setTransform(s, 0, 0, s, view.ox * view.dpr, view.oy * view.dpr);
+  try { drawScene(); renderHud(); } catch (e) { if (window.console) console.error(e); }
+}
+
+// ---------- HUD / DOM ----------
+var $ = function (id) { return document.getElementById(id); };
+$('mCat').innerHTML = inlineSvg('cat', 26); $('mDog').innerHTML = inlineSvg('dog', 26);
+var hudCache = {};
+function setText(el, v) { if (hudCache[el] !== v) { hudCache[el] = v; $(el).textContent = v; } }
+function renderHud() {
+  var playing = G && ['count', 'run', 'stuck', 'fall', 'arrive'].indexOf(G.state) >= 0;
+  $('hud').classList.toggle('hide', !playing);
+  $('ctrl').classList.toggle('hide', !(G && (G.state === 'run' || G.state === 'stuck' || G.state === 'count')) || (G && G.paused));
+  if (!G) return;
+  setText('hLv', String(G.level + 1));
+  var tl = Math.ceil(Math.max(0, G.timeLeft));
+  setText('hTimeN', '0:' + (tl < 10 ? '0' : '') + tl);
+  $('hTime').classList.toggle('low', tl <= 5 && G.state !== 'count');
+  setText('hScore', G.score.toLocaleString('en-US'));
+  if (hudCache.lives !== G.lives) { hudCache.lives = G.lives; $('hHearts').innerHTML = heart(G.lives > 0) + heart(G.lives > 1); $('hHearts').setAttribute('aria-label', '剩 ' + G.lives + ' 條命'); }
+  var pos = clamp(G.bal, -FALL, FALL);
+  var left = (50 + pos / 2).toFixed(1) + '%';
+  if (hudCache.dot !== left) { hudCache.dot = left; $('hDot').style.left = left; }
+  $('hud').classList.toggle('warn', !!G.warn);
+  var showCombo = G.state === 'run' && G.combo >= 2;
+  $('combo').classList.toggle('hide', !showCombo);
+  if (showCombo) setText('combo', '連擊 ' + G.combo + (comboMult() > 1 ? '・分數 ×' + comboMult() : ''));
+  $('fever').classList.toggle('hide', !G.fever);
+  // countdown
+  var showCd = G.state === 'count' && !G.paused, showGo = goT > 0 && G.state === 'run';
+  $('cd').classList.toggle('hide', !(showCd || showGo));
+  if (showCd) setText('cdN', String(Math.max(1, Math.ceil(G.countT))));
+  if (showGo) setText('cdN', '滾！');
+  $('cdN').classList.toggle('go', showGo);
+}
+$('hTime').innerHTML = '<span id="hTimeN" class="num">0:30</span>';
+var tipNow = null;
+function setTip(t) {
+  if (t === tipNow) return; tipNow = t;
+  var el = $('tip'); el.textContent = t; el.classList.toggle('hide', !t);
+  if (t) say(t);
+}
+function say(t) { $('live').textContent = t; }
+var layer = $('layer');
+function show(html) { layer.innerHTML = html; }
+function toast(t) {
+  var d = document.createElement('div'); d.className = 'toast'; d.textContent = t; layer.appendChild(d);
+  setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 2200);
+}
+
+// ---------- screens ----------
+function startScreen() {
+  G = null; setTip('');
+  var best = lsGet(KEY_BEST, 0);
+  show('<div class="sheet" style="top: 22px">' +
+    '<span class="mut" style="font-size: 12px; letter-spacing: 1px">Mia 療癒小時光・冬至限定</span>' +
+    '<h1 class="ttl" style="font-size: 26px; line-height: 1.3; margin: 0">滾滾撲通！<br>湯圓入碗</h1>' +
+    '<span class="mut">湯圓頂著一根桿子，貓在左、狗在右。保持平衡 30 秒，讓湯圓撲通掉進碗裡。</span>' +
+    '</div>' +
+    '<div class="sheet" style="bottom: 14px; gap: 7px">' +
+    '<div class="rule"><span class="ic">' + inlineSvg('fish', 30) + '</span><span>吃<b>魚</b>往<b>左</b>傾、吃<b>骨頭</b>往<b>右</b>傾</span></div>' +
+    '<div class="rule"><span class="ic" style="background: #FFF1D6">' + inlineSvg('gfish', 30) + '</span><span><b>金色</b>的 3 倍分，但會傾很多</span></div>' +
+    '<div class="rule"><span class="ic" style="font: 800 13px Nunito, sans-serif; color: #2E5E43">×3</span><span>魚、骨頭輪流吃，<b>連擊</b>分數 ×2、×3</span></div>' +
+    '<div class="rule"><span class="ic">' + HOLE_ICON + '</span><span>避開<b>坑洞</b>：卡住要下來推，會扣分</span></div>' +
+    '<span class="mut" style="font-size: 12px">左右滑或點按鈕換道・每關 30 秒，最後 6 秒衝刺分數 ×2</span>' +
+    '<button class="btn" id="bStart">開始滾</button>' +
+    '<div style="display: flex; justify-content: space-between; align-items: center"><span class="mut" style="font-size: 12px">我的最高分 <b class="num" style="color: #5A4632">' + Number(best).toLocaleString('en-US') + '</b></span>' +
+    '<button class="lnk" id="bSound">' + (soundOn ? '音效：開' : '音效：關') + '</button></div>' +
+    '</div>');
+  $('bStart').onclick = function () { ac(); show(''); newGame(); };
+  $('bSound').onclick = function () { soundOn = !soundOn; lsSet(KEY_SOUND, soundOn); this.textContent = soundOn ? '音效：開' : '音效：關'; if (soundOn) { ac(); SFX.pop(); } };
+}
+function showLifeLost() {
+  var who = G.fall.side < 0 ? '貓咪' : '狗狗';
+  if (G.lives <= 0) {
+    show('<div class="sheet" style="top: 300px; align-items: center; text-align: center">' +
+      '<span class="ttl" style="font-size: 22px">' + who + '滑下來了</span>' +
+      '<span class="mut">兩條命都用完了，來看看這一場的成績吧。</span>' +
+      '<button class="btn" id="bRes">看結算</button></div>');
+    $('bRes').onclick = function () { endGame(false); };
+    return;
+  }
+  show('<div class="sheet" style="top: 300px; align-items: center; text-align: center">' +
+    '<span class="ttl" style="font-size: 22px">' + who + '滑下來了</span>' +
+    '<span class="mut">牠安全落地，拍拍毛馬上回來。<br>計時暫停，桿子回到正中間，從這裡繼續。</span>' +
+    '<div style="display: flex; gap: 6px; align-items: center">' + heart(true) + heart(false) + '<span class="mut" style="font-size: 12px">剩 1 條命</span></div>' +
+    '<button class="btn" id="bGo">繼續</button></div>');
+  $('bGo').onclick = function () {
+    show(''); G.bal = 0; G.angle = 0; G.inv = 2; G.back = .6; G.warn = false; beginCount();
+  };
+}
+function finishLevel() {
+  G.state = 'levelEnd';
+  var ab = Math.abs(G.bal), zone = ab <= SAFE ? 'safe' : ab < CARE ? 'care' : 'edge';
+  addScore(50);
+  var bonus = zone === 'safe' ? 30 : zone === 'care' ? 10 : 0;
+  if (bonus) addScore(bonus);
+  G.lv.zone = zone; G.lv.arrive = bonus;
+  ['fish', 'bone', 'holes', 'rebal', 'gold', 'holesSeen', 'holesStepped'].forEach(function (k) { G.totals[k] += G.lv[k]; }); G.totals.maxCombo = Math.max(G.totals.maxCombo, G.lv.maxCombo);
+  G.levels.push(G.lv);
+  var head = zone === 'safe' ? '穩穩入碗！' : zone === 'care' ? '平安入碗' : '湯圓入碗了';
+  var sub = zone === 'safe' ? '滾進碗時桿子在綠色安全區' : zone === 'care' ? '滾進碗時桿子有點斜，在黃色小心區' : '差一點就滑下來了，下一關試著拉回中間';
+  var lv = G.lv, foodPts = lv.foodPts;
+  var last = G.level === 2;
+  show('<div class="sheet" style="top: 20px; gap: 6px">' +
+    '<div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px"><span class="pill">時間到・第 ' + (G.level + 1) + ' 關完成</span>' +
+    '<span class="ttl" style="font-size: 24px">' + head + '</span><span class="mut" style="font-size: 12.5px">' + sub + '</span></div>' +
+    '<table class="sc">' +
+    '<tr><td>魚 ×' + lv.fish + '・骨頭 ×' + lv.bone + (lv.gold ? '（金色 ' + lv.gold + '）' : '') + '<br><span class="mut" style="font-size: 11.5px">含連擊、衝刺加倍・最高連擊 ' + lv.maxCombo + '</span></td><td>+' + foodPts + '</td></tr>' +
+    '<tr><td>回正加分 ×' + lv.rebal + '</td><td>+' + lv.rebal * 5 + '</td></tr>' +
+    '<tr><td>過關</td><td>+50</td></tr>' +
+    (bonus ? '<tr><td>' + (zone === 'safe' ? '穩穩入碗' : '平安入碗') + '</td><td>+' + bonus + '</td></tr>' : '') +
+    (lv.holes ? '<tr><td>卡進坑洞 ×' + lv.holes + '</td><td class="neg">-' + lv.holes * 15 + '</td></tr>' : '') +
+    '<tr><td><b>這關</b></td><td style="font-size: 18px; color: #B5523B">' + lv.score + '</td></tr>' +
+    '</table><button class="btn" id="bNext">' + (last ? '看結算' : '下一關') + '</button></div>');
+  say(head + '，這關 ' + lv.score + ' 分');
+  $('bNext').onclick = function () { if (last) endGame(true); else levelIntro(G.level + 1); };
+}
+function levelIntro(i) {
+  G.state = 'intro';
+  var L = LV[i];
+  var ICON = {
+    wind: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B5523B" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/></svg>',
+    fast: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B5523B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h12M13 6l6 6-6 6"/></svg>',
+    gold: inlineSvg('gbone', 30), hole: HOLE_ICON, fish: inlineSvg('fish', 30)};
+  var rows = L.intro.map(function (t) { return '<div class="rule"><span class="ic">' + ICON[t[0]] + '</span><span>' + t[1] + '</span></div>'; }).join('');
+  show('<div class="sheet" style="top: 200px; align-items: center; text-align: center; gap: 12px">' +
+    '<span class="mut" style="font-size: 12px">目前 <b class="num" style="color: #5A4632">' + G.score.toLocaleString('en-US') + '</b> 分・剩 ' + G.lives + ' 條命</span>' +
+    '<span class="ttl" style="font-size: 30px">第 ' + (i + 1) + ' 關</span>' +
+    '<div style="display: flex; flex-direction: column; gap: 8px; text-align: left; width: 100%">' + rows +
+    '<div class="rule"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B5523B" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/></svg></span><span>一樣 30 秒</span></div></div>' +
+    '<button class="btn" id="bReady">準備好了</button><span class="mut" style="font-size: 12px">按下後倒數 3・2・1 才開始</span></div>');
+  $('bReady').onclick = function () { show(''); startLevel(i); };
+}
+function comboTarget() {
+  try { var v = window.MiaPlayBridge && window.MiaPlayBridge.comboTarget; if (typeof v === 'number' && v > 0) return Math.ceil(v); } catch (e) {}
+  return COMBO_TARGET;
+}
+function earnedTitles(allClear) {
+  var t = G.totals, out = [];
+  if (allClear && G.levels.length === 3 && G.levels.every(function (l) { return l.zone === 'safe'; })) out.push('steady');
+  if (t.fish >= 35 && t.bone >= 35) out.push('full');
+  if (allClear && G.levels.length === 3 && t.holes === 0) out.push('nohole');
+  if (t.maxCombo >= comboTarget()) out.push('comboKing');
+  if (allClear && t.holesSeen > 0 && t.holesStepped === t.holesSeen) out.push('allHoles');
+  if (G.lives <= 0 && G.level === 0) out.push('tooFull');
+  return out;
+}
+function nearText(allClear, got) {
+  var t = G.totals, tg = comboTarget();
+  if (got.indexOf('nohole') < 0 && allClear && t.holes <= 2) return '「一個坑都沒踩」（這場卡進 ' + t.holes + ' 個坑洞）';
+  if (got.indexOf('comboKing') < 0 && t.maxCombo >= tg - 4) return '「鏘鏘連擊王」（最高連擊 ' + t.maxCombo + '／' + tg + '）';
+  if (got.indexOf('full') < 0 && t.fish + t.bone >= 40) return '「貓狗都吃飽」（魚 ' + t.fish + '／35、骨頭 ' + t.bone + '／35）';
+  if (got.indexOf('steady') < 0 && allClear) { var n = G.levels.filter(function (l) { return l.zone === 'safe'; }).length; return '「穩穩入碗」（' + n + '／3 關在安全區入碗）'; }
+  if (got.indexOf('comboKing') < 0) return '「鏘鏘連擊王」（最高連擊 ' + t.maxCombo + '／' + tg + '）';
+  if (!allClear) return '三關都過才拿得到「穩穩入碗」「一個坑都沒踩」';
+  return '';
+}
+var lastResult = null;
+function endGame(allClear) {
+  G.state = 'result';
+  var lifeBonus = allClear ? G.lives * 50 : 0;
+  if (lifeBonus) addScore(lifeBonus);
+  if (!allClear && G.lv && G.levels.indexOf(G.lv) < 0) { ['fish', 'bone', 'holes', 'rebal', 'gold', 'holesSeen', 'holesStepped'].forEach(function (k) { G.totals[k] += G.lv[k]; }); G.totals.maxCombo = Math.max(G.totals.maxCombo, G.lv.maxCombo); G.levels.push(G.lv); }
+  var best = lsGet(KEY_BEST, 0), isBest = G.score > best;
+  if (isBest) lsSet(KEY_BEST, G.score);
+  var got = earnedTitles(allClear);
+  var owned = lsGet(KEY_TITLES, []);
+  got.forEach(function (id) { if (owned.indexOf(id) < 0) owned.push(id); }); lsSet(KEY_TITLES, owned);
+  var result = {
+    gameId: GAME_ID, score: G.score, allClear: allClear, levelReached: G.levels.length, livesLeft: G.lives,
+    levels: G.levels.map(function (l) { return {score: l.score, fish: l.fish, bone: l.bone, gold: l.gold, holes: l.holes, holesSeen: l.holesSeen, holesStepped: l.holesStepped, rebal: l.rebal, maxCombo: l.maxCombo, zone: l.zone || 'none'}; }),
+    comboTarget: comboTarget(),
+    totals: G.totals, titles: got, durationSec: Math.round((Date.now() - G.startedAt) / 1000)
+  };
+  lastResult = result;
+  try { window.dispatchEvent(new CustomEvent('miaplay:finish', {detail: result})); } catch (e) {}
+  var serverP = null;
+  try { if (window.MiaPlayBridge && typeof window.MiaPlayBridge.submit === 'function') serverP = window.MiaPlayBridge.submit(result); } catch (e) {}
+  var rows = G.levels.map(function (l, i) { return '<tr><td>第 ' + (i + 1) + ' 關' + (l.zone ? '' : '（沒過）') + '</td><td>' + l.score + '</td></tr>'; }).join('');
+  var titleHtml = TITLES.map(function (t) {
+    var has = got.indexOf(t.id) >= 0;
+    return has ? '<span class="pill">' + t.name + '</span>' : '';
+  }).join('');
+  var near = nearText(allClear, got);
+  show('<div class="full">' +
+    '<div style="display: flex; justify-content: space-between; align-items: center"><h1 class="ttl" style="font-size: 19px; margin: 0">這一場的成績</h1><span class="pill">' + (allClear ? '3 關全過' : '過了 ' + G.levels.filter(function (l) { return l.zone; }).length + ' 關') + '</span></div>' +
+    '<div class="card" style="align-items: center; text-align: center; gap: 4px"><span class="mut" style="font-size: 12px">總分</span><span class="big" style="font-size: 64px">' + G.score.toLocaleString('en-US') + '</span>' +
+    '<span id="rankLine" style="font-size: 13px; color: #2E5E43; font-weight: 700">' + (isBest ? '新的最高分！' : '我的最高分 ' + Number(best).toLocaleString('en-US')) + '</span></div>' +
+    '<div class="card"><table class="sc">' + rows + (lifeBonus ? '<tr><td>剩 ' + G.lives + ' 條命 ×50</td><td>+' + lifeBonus + '</td></tr>' : '') +
+    '<tr><td class="mut" colspan="2">魚 ' + G.totals.fish + '・骨頭 ' + G.totals.bone + '・金色 ' + G.totals.gold + '・坑洞 ' + G.totals.holes + '・最高連擊 ' + G.totals.maxCombo + '</td></tr></table></div>' +
+    '<div class="card"><span style="font-weight: 700; color: #5A4632">拿到稱號</span>' +
+    '<div style="display: flex; gap: 6px; flex-wrap: wrap">' + (titleHtml || '<span class="mut" style="font-size: 12px">這場還沒有，再玩一次試試</span>') + '</div>' +
+    (got.indexOf('steady') >= 0 ? '<span style="font-size: 12px; color: #2E5E43; font-weight: 700">解鎖大廳主題「冬至湯圓」</span>' : '') +
+    (near ? '<span class="mut" style="font-size: 12px">還差一點：' + near + '</span>' : '') + '</div>' +
+    '<div style="display: flex; gap: 8px"><button class="btn2" id="bImg">下載成績圖</button><button class="btn2" id="bShare">分享給朋友</button></div>' +
+    '<button class="btn" id="bAgain">再玩一次</button>' +
+    '<div style="display: flex; justify-content: space-between">' + (window.MiaPlayBridge && window.MiaPlayBridge.showBoard ? '<button class="lnk" id="bBoard" style="background: none; border: 0; padding: 0; cursor: pointer; font: inherit">看本週排行</button>' : '<span class="mut" style="font-size: 12px; align-self: center">排行榜：正式版接上後顯示</span>') + '<a class="lnk" href="' + LOBBY + '">回大廳</a></div>' +
+    '</div>');
+  say('總分 ' + G.score + ' 分');
+  $('bAgain').onclick = function () { show(''); newGame(); };
+  $('bShare').onclick = shareGame;
+  $('bImg').onclick = scoreImage;
+  if ($('bBoard')) $('bBoard').onclick = function () { window.MiaPlayBridge.showBoard(); };
+  if (serverP && serverP.then) serverP.then(function (r) { if (r && r.rankText && $('rankLine')) $('rankLine').textContent = r.rankText; }).catch(function () {});
+}
+function shareGame() {
+  var text = '滾滾撲通！湯圓入碗｜湯圓頂著一根桿子，貓在左、狗在右，你能讓它穩穩滾進碗裡嗎？';
+  var url = SHARE_URL;
+  try { if (window.MiaPlayBridge && window.MiaPlayBridge.shareUrl) url = window.MiaPlayBridge.shareUrl(url); } catch (e) {}
+  try { window.dispatchEvent(new CustomEvent('miaplay:share', {detail: {gameId: GAME_ID, how: 'invite'}})); } catch (e) {}
+  var all = text + '\n' + url;
+  function copy() {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(all).then(function () { toast('已複製遊戲連結'); }, function () { toast(url); });
+    else toast(url);
+  }
+  if (navigator.share) {
+    try { navigator.share({title: '滾滾撲通！湯圓入碗', text: text, url: url}).catch(function (e) { if (!e || e.name !== 'AbortError') copy(); }); }
+    catch (e) { copy(); }
+    return;
+  }
+  copy();
+}
+function scoreImage() {
+  var c = document.createElement('canvas'); c.width = 1080; c.height = 1920;
+  var x = c.getContext('2d'), k = 1080 / W;
+  var save = ctx; ctx = x;
+  x.setTransform(k, 0, 0, k, 0, 0);
+  // background: peach + table
+  x.fillStyle = '#FDE6DB'; x.fillRect(0, 0, W, 1920 / k);
+  x.fillStyle = '#C99464'; x.fillRect(0, 340, W, 1920 / k - 340);
+  x.fillStyle = '#A87445'; x.fillRect(0, 340, W, 6);
+  x.strokeStyle = '#A87445'; for (var yy = 380, g = 16; yy < 1920 / k; yy += g, g *= 1.18) { x.lineWidth = 1; x.beginPath(); x.moveTo(0, yy); x.lineTo(W, yy); x.stroke(); }
+  img('bowl', 195, 450, 1.4, 0);
+  x.save(); x.beginPath(); x.rect(0, 0, W, 458); x.clip();
+  var gg = x.createRadialGradient(185, 390, 2, 195, 404, 34); gg.addColorStop(0, '#fff'); gg.addColorStop(.7, '#F7F1E8'); gg.addColorStop(1, '#E6D9C7');
+  x.fillStyle = gg; x.beginPath(); x.arc(195, 424, 32, 0, Math.PI * 2); x.fill(); x.restore();
+  x.save(); x.translate(195, 394); x.fillStyle = '#9C6B43'; x.strokeStyle = '#7A4E2E'; x.lineWidth = 1.5; roundRect(-118, -10, 236, 11, 4); x.fill(); x.stroke(); x.restore();
+  img('cat', 195 - 92, 384, 1.2, 0); img('dog', 195 + 92, 384, 1.2, 0);
+  x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+  x.fillStyle = '#6E6559'; x.font = '500 13px "Noto Sans TC", sans-serif'; x.fillText('Mia 療癒小時光・冬至限定', 195, 90);
+  x.fillStyle = '#5A4632'; x.font = '700 28px "Noto Serif TC", serif'; x.fillText('滾滾撲通！湯圓入碗', 195, 128);
+  x.fillStyle = '#B5523B'; x.font = '800 76px Nunito, sans-serif'; x.fillText(lastResult.score.toLocaleString('en-US'), 195, 230);
+  x.fillStyle = '#5A4632'; x.font = '700 15px "Noto Sans TC", sans-serif';
+  var sub = lastResult.allClear ? '3 關全過' : '過了 ' + lastResult.levels.filter(function (l) { return l.zone !== 'none'; }).length + ' 關';
+  var tn = lastResult.titles.map(function (id) { return TITLES.filter(function (t) { return t.id === id; })[0].name; });
+  x.fillText(sub + (tn.length ? '・' + tn.join('・') : ''), 195, 262);
+  x.fillStyle = '#6E6559'; x.font = '500 13px "Noto Sans TC", sans-serif';
+  x.fillText('魚 ' + lastResult.totals.fish + '・骨頭 ' + lastResult.totals.bone + '・最高連擊 ' + lastResult.totals.maxCombo, 195, 290);
+  x.fillStyle = 'rgba(255,255,255,.92)'; roundRect(24, 1920 / k - 130, W - 48, 86, 18); x.fill();
+  x.fillStyle = '#5A4632'; x.font = '700 15px "Noto Sans TC", sans-serif'; x.fillText('冬至吃湯圓，貓狗都吃飽', 195, 1920 / k - 94);
+  x.fillStyle = '#6E6559'; x.font = '500 12px "Noto Sans TC", sans-serif'; x.fillText('來挑戰：Mia 療癒小時光 psnw0925-creator.github.io/mia-play', 195, 1920 / k - 68);
+  ctx = save;
+  try { window.dispatchEvent(new CustomEvent('miaplay:share', {detail: {gameId: GAME_ID, how: 'image'}})); } catch (e) {}
+  var url = c.toDataURL('image/png');
+  var wrap = document.createElement('div'); wrap.className = 'imgwrap';
+  wrap.innerHTML = '<img alt="滾滾撲通！湯圓入碗 成績圖" src="' + url + '"><p>手機：長按圖片存到相簿</p>' +
+    '<div style="display: flex; gap: 8px; width: 100%"><a class="btn2" style="display: flex; align-items: center; justify-content: center; text-decoration: none; background: #fff" download="mia-tangyuan-' + lastResult.score + '.png" href="' + url + '">下載圖片</a><button class="btn2" id="bImgClose">關閉</button></div>';
+  layer.appendChild(wrap);
+  $('bImgClose').onclick = function () { layer.removeChild(wrap); };
+}
+function pauseGame(p) {
+  if (!G || ['count', 'run', 'stuck'].indexOf(G.state) < 0) return;
+  if (p === G.paused) return;
+  G.paused = p;
+  if (p) {
+    show('<div class="sheet" style="top: 280px; align-items: center; text-align: center">' +
+      '<span class="ttl" style="font-size: 22px">暫停中</span>' +
+      '<button class="btn" id="bResume">繼續</button>' +
+      '<div style="display: flex; gap: 8px; width: 100%"><button class="btn2" id="bRestart">重新開始</button><button class="btn2" id="bSnd">' + (soundOn ? '關掉音效' : '打開音效') + '</button></div>' +
+      '<a class="lnk" href="' + LOBBY + '">回大廳</a></div>');
+    $('bResume').onclick = function () { show(''); G.paused = false; lastTs = 0; };
+    $('bRestart').onclick = function () { show(''); newGame(); };
+    $('bSnd').onclick = function () { soundOn = !soundOn; lsSet(KEY_SOUND, soundOn); this.textContent = soundOn ? '關掉音效' : '打開音效'; };
+  }
+}
+
+// ---------- input ----------
+$('bL').addEventListener('click', function (e) { e.stopPropagation(); setLane(0); });
+$('bR').addEventListener('click', function (e) { e.stopPropagation(); setLane(1); });
+$('bPause').addEventListener('click', function (e) { e.stopPropagation(); pauseGame(true); });
+var down = null;
+cv.addEventListener('pointerdown', function (e) { down = {x: e.clientX, y: e.clientY}; });
+cv.addEventListener('pointerup', function (e) {
+  if (!down) return;
+  var dx = e.clientX - down.x; down = null;
+  if (Math.abs(dx) > 24) setLane(dx < 0 ? 0 : 1);
+  else { var lx = (e.clientX - view.ox) / view.s; setLane(lx < W / 2 ? 0 : 1); }
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { setLane(0); e.preventDefault(); }
+  else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { setLane(1); e.preventDefault(); }
+  else if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') { if (G && G.paused) { show(''); G.paused = false; lastTs = 0; } else pauseGame(true); }
+});
+document.addEventListener('visibilitychange', function () { if (document.hidden) pauseGame(true); });
+
+// test hook (used only by automated checks)
+window.__tangyuan = {state: function () { return G; }, setLane: setLane, newGame: newGame, startScreen: startScreen};
+
+startScreen();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

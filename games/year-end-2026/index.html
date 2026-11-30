@@ -55,6 +55,20 @@ main{padding:14px 0 40px}
 .pull svg{animation:bob 1.6s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(6px)}}
 .tearing{transition:transform .7s cubic-bezier(.5,0,.8,.6),opacity .7s;transform:translate(40px,520px) rotate(-14deg)!important;opacity:0}
+/* 2026.11.30 調整 2：撕頁放慢——撕裂線由左到右裂開、慢慢飄落 */
+.perf{position:absolute;left:10px;right:10px;top:6px;height:6px;background:repeating-linear-gradient(90deg,#E6CFC3 0 6px,transparent 6px 11px);border-radius:3px;pointer-events:none}
+.perf i{position:absolute;left:0;top:-2px;bottom:-2px;width:0;background:linear-gradient(90deg,#B5523B,#E39A7B);border-radius:3px;box-shadow:0 0 6px rgba(181,82,59,.45);transition:width var(--crack,1.2s) linear}
+.pg.cracking .perf i{width:100%}
+.pg.cracked{box-shadow:0 0 0 2px rgba(181,82,59,.18)}
+.pg.falling{animation:fall var(--fall,1.8s) ease-in forwards;pointer-events:none}
+@keyframes fall{0%{transform:var(--from,none);opacity:1}25%{transform:translate(-26px,120px) rotate(-8deg)}50%{transform:translate(30px,260px) rotate(9deg)}75%{transform:translate(-14px,420px) rotate(-12deg);opacity:.8}100%{transform:translate(24px,600px) rotate(16deg);opacity:0}}
+.pg.fade{transition:opacity .5s;opacity:0}
+.qcard.slow{animation-duration:var(--rise,.6s)}
+.pend{display:flex;align-items:center;gap:10px;width:100%;background:#FFF6E3;border:1.5px solid var(--gold);border-radius:16px;padding:10px 14px;color:#6B4A1E;font-weight:700;text-align:left}
+.pend svg{flex:none}.pend span{margin-left:auto;font-size:13px;text-decoration:underline}
+.hintl{display:flex;flex-direction:column;align-items:flex-end;gap:2px;width:100%;text-align:right;color:var(--accent-ink);font-weight:700}
+.hintl b{display:inline-flex;align-items:center;gap:5px;font-size:12.5px}.hintl small{font-weight:400;color:var(--sub);font-size:11.5px}
+.overc{color:#8A2F25;font-size:12px;text-align:right;width:100%}
 .qcard{background:#fff;border:1px solid #EBD9CF;border-radius:20px;padding:26px 22px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;animation:rise .45s ease-out}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}}
 .qt{font-family:var(--serif);font-size:21px;font-weight:700;color:var(--brown);line-height:1.5}
@@ -92,6 +106,13 @@ textarea{width:100%;min-height:170px;border-radius:14px;border:1px solid #E1CFC4
 .candy{position:absolute;left:47px;top:-6px;z-index:3;opacity:0;transform:translateY(60px) scale(.4);transition:all .6s cubic-bezier(.3,1.6,.6,1)}
 .opened .candy{opacity:1;transform:none}
 .shaking{animation:sh2 .9s}@keyframes sh2{10%,50%,90%{transform:rotate(-6deg)}30%,70%{transform:rotate(6deg)}}
+/* 盲盒等你點：一陣一陣震動、蓋縫透光 */
+.blind.waiting{cursor:pointer}
+.seam{position:absolute;left:37px;top:80px;width:96px;height:3px;border-radius:3px;background:#FFE9A8;box-shadow:0 0 10px 3px rgba(255,214,120,.8);opacity:.25;transition:opacity .25s;z-index:2}
+.blind.glowonly .seam{animation:seamp 1.6s ease-in-out infinite}@keyframes seamp{50%{opacity:1}}
+.blind.glowonly .bx,.blind.glowonly .bl{animation:boxp 1.6s ease-in-out infinite}@keyframes boxp{50%{box-shadow:0 0 18px 4px rgba(255,214,120,.65)}}
+.opened .seam{opacity:0}
+.tapl{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 18px;border-radius:999px;background:var(--primary);color:var(--on);font-weight:700;font-size:15px;box-shadow:0 4px 12px rgba(138,74,57,.25)}
 .lineq{background:#fff;border:1px solid #E6DED0;border-radius:16px;padding:12px 14px;text-align:left}
 .cpn{background:#fff;border:2px solid var(--gold);border-radius:14px;display:grid;grid-template-columns:1fr 92px;overflow:hidden;text-align:left}
 .cpn .l{padding:14px;display:flex;flex-direction:column;gap:2px;border-right:2px dashed var(--gold)}
@@ -158,8 +179,8 @@ mark{background:#FCE3A6;border-radius:4px;padding:0 2px;color:inherit}
 .talk:before,.talk:after{content:"";width:28px;height:1px;background:#E1BFAF}
 .qcard textarea{min-height:130px;background:#FFFBF8;text-align:left}
 .vwrap{width:100%;display:flex;flex-direction:column;gap:8px;text-align:left;margin-top:4px}
-.vsl{position:relative;display:grid;grid-template-columns:repeat(3,1fr);background:#F6E3D9;border-radius:999px;padding:4px;min-height:52px;touch-action:none}
-.vsl .th{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:999px;background:var(--primary);box-shadow:0 2px 8px rgba(138,74,57,.35);transform:translateX(calc(var(--i,0)*100%));transition:transform .28s cubic-bezier(.3,1.3,.5,1);cursor:grab}
+.vsl{position:relative;display:grid;grid-template-columns:repeat(2,1fr);background:#F6E3D9;border-radius:999px;padding:4px;min-height:52px;touch-action:none}
+.vsl .th{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/2);border-radius:999px;background:var(--primary);box-shadow:0 2px 8px rgba(138,74,57,.35);transform:translateX(calc(var(--i,0)*100%));transition:transform .28s cubic-bezier(.3,1.3,.5,1);cursor:grab}
 .vsl button{position:relative;z-index:1;font-weight:700;font-size:13.5px;color:#8A7466;border-radius:999px;min-height:44px;transition:color .2s}
 .vsl button.on{color:var(--on)}
 .vsl button.off{color:#C2B4AA;text-decoration:line-through}
@@ -692,28 +713,30 @@ function viewSealed() { mount(`<div class="card stack" style="text-align:center"
 /* ---------- 今天 ---------- */
 function viewToday() {
   const d = S.d, t = d.today, e = entryOf(t), ph = d.phase;
-  const missed = []; for (let p = 1; p <= t; p++) if (!entryOf(p) && (p < t || ph === 'jan')) missed.push(p);
+  const missed = []; if (ph === 'dec') for (let p = 1; p < t; p++) if (!entryOf(p)) missed.push(p);
   const unread = d.entries.filter(x => x.unread);
   const jarMini = `<div class="card" style="display:flex;align-items:center;gap:12px"><div style="display:flex;gap:2px">${d.entries.slice(-3).map(x => marble(x.marble, 20)).join('') || marble('蜜桃', 20)}</div><span>罐子裡有 <b style="color:var(--primary)">${d.stats.torn}</b> 顆糖・寫了 ${d.stats.written} 篇</span><button class="lnk" style="margin-left:auto" data-go="jar">我的糖罐</button></div>`;
   const env = unread.length ? `<button class="env" data-open="${unread[0].page}">${envIcon}${unread.length} 則悄悄話</button>` : '';
   const guestNote = d.guest ? `<div class="notice"><span>你目前是訪客。紀錄存在這支手機，用 LINE 帳號比較不怕遺失。</span><button data-login>用 LINE 帳號</button></div>` : '';
+  const pend = pendHtml();
   if (ph === 'jan') {
-    mount(`<div class="stack">${env}${guestNote}<div class="card stack" style="text-align:center"><b class="qt">31 頁都已經翻完了</b><p class="mut">還沒撕的頁，可以到月曆補撕到 1/31。</p><button class="btn" data-go="calendar">看 31 天月曆・補撕</button></div>${jarMini}</div>`);
+    mount(`<div class="stack">${env}${pend}${guestNote}<div class="card stack" style="text-align:center"><b class="qt">十二月的頁面都收進糖罐了</b><p class="mut">寫過的頁面，可以在糖罐裡打開來看、修改。</p><button class="btn" data-go="jar">看我的糖罐</button></div>${jarMini}</div>`);
     return bindToday();
   }
   if (e) {
     const done = e.chars > 0;
-    mount(`<div class="stack">${env}${guestNote}
+    mount(`<div class="stack">${env}${pend}${guestNote}
       <div class="qcard" style="animation:none"><span class="cd">12/${String(t).padStart(2, '0')}・${esc(PAGE(t).cd)}</span><span class="qt">${esc(PAGE(t).q)}</span><span class="guide">${esc(PAGE(t).g)}</span>
         <span class="small mut">${done ? '今天寫好了' + (e.box && rarity(e.box) !== 'empty' ? '，拆到「' + esc(boxName(e.box)) + '」' : '') : '今天的糖果已經放進罐子，紀錄完成了'}</span>
-        <button class="btn" data-write="${t}">${done ? '看看・修改今天寫的' : '想寫幾句？寫一個字就能拆盲盒'}</button></div>
+        <button class="btn" data-write="${t}">${done ? '看看・修改今天寫的' : e.tear === '當天' ? '想寫幾句？留下紀錄給自己，還能拆一個盲盒' : '想寫幾句？'}</button></div>
       ${jarMini}${missed.length ? `<p class="small mut" style="text-align:center">錯過的 ${missed.map(p => '12/' + String(p).padStart(2, '0')).slice(0, 3).join('、')}${missed.length > 3 ? ' 等 ' + missed.length + ' 頁' : ''} 還沒撕，可以到<button class="lnk" data-go="calendar" style="min-height:auto">月曆</button>補撕</p>` : ''}</div>`);
     return bindToday();
   }
-  mount(`<div class="stack">${env}
+  mount(`<div class="stack">${env}${pend}
     <div class="pad" id="pad"><div class="binder"><span class="ring"></span><span class="ring"></span><span class="ring"></span><span class="ring"></span><span class="ring"></span></div>
       <div class="under" aria-hidden="true"><span>${t < 31 ? String(t + 1).padStart(2, '0') : ''}</span></div>
       <div class="pg" id="sheet" role="button" tabindex="0" aria-label="撕下今天這頁（按住往下拉，或按 Enter）">
+        <span class="perf" aria-hidden="true"><i></i></span>
         <span class="mut" style="font-size:14px;letter-spacing:2px">2026　DEC</span><span class="date">${String(t).padStart(2, '0')}</span><span class="mut">星期${wk(t)}</span>
         <span class="cd">${t === 31 ? '今年最後 1 天' : '今年還有 ' + (32 - t) + ' 天'}</span>
         <span class="pull"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M6 13l6 6 6-6"/></svg>按住頁面往下拉，撕下今天</span>
@@ -722,50 +745,88 @@ function viewToday() {
     ${missed.length ? `<p class="small mut" style="text-align:center">錯過的 ${missed.slice(0, 3).map(p => '12/' + String(p).padStart(2, '0')).join('、')}${missed.length > 3 ? ' 等 ' + missed.length + ' 頁' : ''} 還沒撕，可以到<button class="lnk" data-go="calendar" style="min-height:auto">月曆</button>補撕</p>` : ''}</div>`);
   bindToday(); bindTear(t);
 }
+/* 還沒拆的盲盒（今天、糖罐頁都會提醒） */
+function pendHtml() {
+  const p = (S.d.pendingBoxes || []); if (!p.length) return '';
+  return `<button class="pend" data-pend="${p[p.length - 1]}"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#C9A35A" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2" fill="#F6E7C8"/><rect x="3" y="7" width="18" height="4" rx="1.5" fill="#E9D2A3"/><path d="M12 7v13"/></svg>還有 ${p.length} 個盲盒沒拆<span>去拆開</span></button>`;
+}
+function bindPend() { $$('[data-pend]').forEach(b => b.addEventListener('click', () => { const pg = +b.dataset.pend; showBox(pg, { line: PAGE(pg).l }, contentOf(entryOf(pg)), ''); })); }
 function bindToday() {
   $$('[data-write]').forEach(b => b.addEventListener('click', () => startWrite(+b.dataset.write)));
   $$('[data-open]').forEach(b => b.addEventListener('click', () => openEntry(+b.dataset.open)));
+  bindPend();
 }
+const reduceMotion = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const tearMs = () => { const k = (S.d && +S.d.tearSpeed) || 1; return { crack: 1200 * k, fall: 1800 * k, rise: 600 * k }; };
+/* 撕頁：往下拉 → 撕裂線由左到右裂開（手拉太快也等裂完）→ 慢慢飄落；沒裂完就放手會彈回去 */
 function bindTear(page) {
-  const el = $('#sheet'); if (!el) return; let y0 = null, dy = 0, done = false;
-  const tear = () => { if (done) return; done = true; U.vibrate(30); el.classList.add('tearing'); setTimeout(() => flowQuestion(page), 650); };
-  el.addEventListener('pointerdown', e => { y0 = e.clientY; dy = 0; el.setPointerCapture(e.pointerId); el.style.transition = 'none'; });
-  el.addEventListener('pointermove', e => { if (y0 == null || done) return; dy = Math.max(0, e.clientY - y0); el.style.transform = `translateY(${dy * .6}px) rotate(${-dy / 40}deg)`; if (dy > 130) tear(); });
-  const up = () => { if (y0 == null || done) return; y0 = null; if (dy > 90) return tear(); el.style.transition = 'transform .3s'; el.style.transform = ''; };
+  const el = $('#sheet'); if (!el) return; let y0 = null, dy = 0, done = false, cracking = false, cracked = false, holding = false, timer = null;
+  const T = tearMs(); el.style.setProperty('--crack', T.crack + 'ms');
+  const fall = () => {
+    if (done) return; done = true; U.vibrate(30);
+    if (reduceMotion()) { el.classList.add('fade'); return setTimeout(() => flowQuestion(page), 500); }
+    el.style.setProperty('--from', el.style.transform || 'none'); el.style.setProperty('--fall', T.fall + 'ms'); el.style.transition = 'none'; el.classList.add('falling');
+    setTimeout(() => flowQuestion(page), T.fall);
+  };
+  const startCrack = () => {
+    if (cracking || done) return; cracking = true; el.classList.add('cracking'); U.vibrate(10);
+    timer = setTimeout(() => { cracked = true; el.classList.add('cracked'); if (holding) fall(); }, T.crack);
+  };
+  const cancel = () => { clearTimeout(timer); cracking = false; el.classList.remove('cracking'); el.style.transition = 'transform .35s cubic-bezier(.3,1.4,.5,1)'; el.style.transform = ''; };
+  el.addEventListener('pointerdown', e => { if (done) return; y0 = e.clientY; dy = 0; holding = true; el.setPointerCapture(e.pointerId); el.style.transition = 'none'; });
+  el.addEventListener('pointermove', e => {
+    if (y0 == null || done) return; dy = Math.max(0, e.clientY - y0);
+    el.style.transform = `translateY(${Math.min(dy, 160) * .5}px) rotate(${-Math.min(dy, 160) / 50}deg)`;
+    if (dy > 40) { if (reduceMotion()) { if (dy > 90) fall(); } else startCrack(); }
+  });
+  const up = () => { if (y0 == null || done) return; y0 = null; holding = false; if (cracked) return fall(); cancel(); };
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
-  el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tear(); } });
+  el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); holding = true; if (reduceMotion()) return fall(); startCrack(); } });
 }
 
 /* ---------- 撕下之後：同一頁寫字＋給誰看 → 拖糖果進罐子（完成今天）→ 盲盒 ---------- */
-const VIS = ['只給自己', '開一扇小窗', '放上心聲牆'];
+const VIS = ['只給自己', '放上心聲牆'];
+const wallOff = () => { const w = S.d.wall; return !w.open || w.unavailable || S.d.guest; };
 function visDesc(v) {
   const w = S.d.wall;
   if (v === '只給自己') return S.d.guest ? '這一頁只屬於你，只存在這支手機' : '這一頁只屬於你';
-  if (v === '開一扇小窗') return 'Mia 路過時可能看見，偶爾留句悄悄話';
-  return w.unavailable ? '這篇目前沒辦法放上心聲牆' : !w.open ? '心聲牆暫時休息中' : '匿名，大家都能讀、送你貼紙（最多 300 字）';
+  return S.d.guest ? '用 LINE 帳號遊玩才能放上心聲牆' : w.unavailable ? '這篇目前沒辦法放上心聲牆' : !w.open ? '心聲牆暫時休息中' : '匿名，大家都能讀、送你貼紙';
 }
-function writeBlock(cur, vis0, hasBox) {
-  const w = S.d.wall, wallOff = !w.open || w.unavailable; if (vis0 === '放上心聲牆' && wallOff) vis0 = '只給自己';
+/* 寫字欄下方的提示：當天＝拆盲盒；補撕＝留給自己慢慢看（不顯示字數） */
+const GIFT = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><rect x="3" y="7" width="18" height="4" rx="1"/><path d="M12 7v13"/></svg>';
+function hintHtml(mode) {
+  if (mode === 'box') return `<div class="hintl"><b>${GIFT}留下紀錄給自己，還能拆一個盲盒</b></div>`;
+  if (mode === 'late') return '<div class="hintl"><b>補寫的這一頁，留給自己慢慢看</b><small>盲盒只在當天的頁面出現</small></div>';
+  return '';
+}
+function writeMode(page, e) {
+  if (e && (e.box || e.boxPending)) return '';
+  if (S.d.phase !== 'dec') return '';
+  return page === S.d.today && (!e || !e.tear || e.tear === '當天') ? 'box' : 'late';
+}
+function writeBlock(cur, vis0, mode) {
+  const off = wallOff(); if (vis0 === '放上心聲牆' && off) vis0 = '只給自己';
   const i0 = Math.max(0, VIS.indexOf(vis0));
   return `<label for="ans" class="sr">寫下你的回答</label><textarea id="ans" maxlength="2000" placeholder="想到什麼就寫什麼……">${esc(cur)}</textarea>
-    <div class="tiny mut" style="text-align:right;width:100%"><span id="cnt">${U.len(cur)}</span> 字${hasBox ? '' : '・寫一個字就能拆盲盒'}</div>
+    ${hintHtml(mode)}<div class="overc" id="overc" aria-live="polite"></div>
     <div class="vwrap"><b class="small" style="color:var(--brown)" id="vlab">這一頁要給誰看？</b>
       <div class="vsl" id="vsl" role="radiogroup" aria-labelledby="vlab" data-i="${i0}"><span class="th" style="--i:${i0}"></span>
-        ${VIS.map((v, i) => `<button type="button" role="radio" data-v="${i}" aria-checked="${i === i0}" tabindex="${i === i0 ? 0 : -1}" class="${i === i0 ? 'on' : ''}${i === 2 && wallOff ? ' off' : ''}"${i === 2 && wallOff ? ' aria-disabled="true"' : ''}>${v}</button>`).join('')}</div>
+        ${VIS.map((v, i) => `<button type="button" role="radio" data-v="${i}" aria-checked="${i === i0}" tabindex="${i === i0 ? 0 : -1}" class="${i === i0 ? 'on' : ''}${i === 1 && off ? ' off' : ''}"${i === 1 && off ? ' aria-disabled="true"' : ''}>${v}</button>`).join('')}</div>
       <div class="vdesc" id="vdesc" aria-live="polite">${esc(visDesc(VIS[i0]))}</div></div>`;
 }
 function bindWrite() {
   const ta = $('#ans'), sl = $('#vsl'), th = $('.th', sl), bs = $$('button', sl);
-  ta.addEventListener('input', () => { $('#cnt').textContent = U.len(ta.value); });
+  const over = () => { const n = U.len(ta.value.trim()); $('#overc').textContent = +sl.dataset.i === 1 && n > 300 ? '心聲牆最多 300 字（目前 ' + n + ' 字）' : ''; };
+  ta.addEventListener('input', over);
   const set = (i, focus) => {
     if (bs[i].classList.contains('off')) { $('#vdesc').textContent = visDesc(VIS[i]); return; }
     sl.dataset.i = i; th.style.setProperty('--i', i);
     bs.forEach((b, j) => { b.classList.toggle('on', j === i); b.setAttribute('aria-checked', j === i); b.tabIndex = j === i ? 0 : -1; });
-    $('#vdesc').textContent = visDesc(VIS[i]); if (focus) bs[i].focus(); U.vibrate(8);
+    $('#vdesc').textContent = visDesc(VIS[i]); if (focus) bs[i].focus(); U.vibrate(8); over();
   };
   bs.forEach((b, i) => b.addEventListener('click', () => set(i)));
-  sl.addEventListener('keydown', e => { const i = +sl.dataset.i; if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); let n = Math.min(2, i + 1); if (bs[n].classList.contains('off')) n = i; set(n, true); } if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); set(Math.max(0, i - 1), true); } });
-  let drag = false; const at = x => { const r = sl.getBoundingClientRect(); return Math.max(0, Math.min(2, Math.floor((x - r.left) / (r.width / 3)))); };
+  sl.addEventListener('keydown', e => { const i = +sl.dataset.i; if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); let n = Math.min(1, i + 1); if (bs[n].classList.contains('off')) n = i; set(n, true); } if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); set(Math.max(0, i - 1), true); } });
+  let drag = false; const at = x => { const r = sl.getBoundingClientRect(); return Math.max(0, Math.min(1, Math.floor((x - r.left) / (r.width / 2)))); };
   th.addEventListener('pointerdown', e => { drag = true; th.setPointerCapture(e.pointerId); });
   th.addEventListener('pointermove', e => { if (!drag) return; const i = at(e.clientX); if (i !== +sl.dataset.i && !bs[i].classList.contains('off')) set(i); });
   th.addEventListener('pointerup', () => { drag = false; }); th.addEventListener('pointercancel', () => { drag = false; });
@@ -781,11 +842,12 @@ function flowQuestion(page, draft) {
   draft = draft || { content: '', vis: '只給自己' };
   S.flow = () => flowQuestion(page, draft);
   const late = page < S.d.today || S.d.phase === 'jan';
-  mount(`<div class="stack"><div class="qcard"><span class="cd">${late ? '補撕・' : ''}12/${String(page).padStart(2, '0')}・第 ${page} 頁</span>
+  const T = tearMs();
+  mount(`<div class="stack"><div class="qcard slow" style="--rise:${T.rise}ms"><span class="cd">${late ? '補撕・' : ''}12/${String(page).padStart(2, '0')}・第 ${page} 頁</span>
     <span class="talk">每天一次，和自己說說話</span>
     <span class="qt">${esc(PAGE(page).q)}</span><span class="guide">${esc(PAGE(page).g)}</span>
-    ${writeBlock(draft.content, draft.vis, false)}</div>
-    ${S.d.guest ? '<p class="tiny mut">你是訪客：選「只給自己」只存在這支手機；選另外兩種才會上傳這一篇。</p>' : ''}
+    ${writeBlock(draft.content, draft.vis, late ? 'late' : 'box')}</div>
+    ${S.d.guest ? '<p class="tiny mut">你是訪客：寫的內容只存在這支手機。想放上心聲牆，要<button class="lnk" data-login style="min-height:auto">用 LINE 帳號遊玩</button>。</p>' : ''}
     <button class="btn" id="tocandy">選一顆糖果放進罐子・${late ? '補好這一頁' : '完成今天'}</button>
     <p class="small mut" style="text-align:center;margin-top:-4px">放進糖果，${late ? '這一頁就補好了' : '今天的紀錄就完成了'}</p></div>`);
   const get = bindWrite();
@@ -848,10 +910,10 @@ function flowCandy(page, draft) {
     S.d.entries = S.d.entries.filter(x => x.page !== page).concat([r.entry]).sort((a, b) => a.page - b.page); S.d.stats.torn = r.count;
     (r.newTitles || []).forEach((t, i) => setTimeout(() => toast('解鎖新稱號：' + t.name), 1200 + i * 1500));
     if (!U.ls.get('miaplay.cal.homeTip')) { U.ls.set('miaplay.cal.homeTip', '1'); S.homeTip = true; }
-    const okMsg = (today ? '今天的紀錄完成了' : '這一頁補好了') + '・罐子裡第 ' + r.count + ' 顆';
+    const okMsg = (today ? '今天的紀錄完成了' : md(page) + ' 這一頁補好了') + '・罐子裡第 ' + r.count + ' 顆';
     await new Promise(res => setTimeout(res, 350));
     if (draft.content.trim()) return save(page, draft.content, draft.vis, { agree: draft.agree, okMsg });
-    refresh(); flowDone(page, okMsg);
+    refresh(); today ? flowDone(page, okMsg) : flowLate(page, okMsg, PAGE(page).l, false);
   }
 }
 function homeTipHtml() { const on = S.homeTip; S.homeTip = false; return on ? `<div class="notice"><span>想每天一點就開？把這頁加到手機主畫面：iPhone 按分享鍵 →「加入主畫面」；Android 按右上角選單 →「加到主畫面」。</span><button data-x>知道了</button></div>` : ''; }
@@ -860,19 +922,30 @@ function flowDone(page, okMsg) {
   S.flow = () => flowDone(page, okMsg);
   mount(`<div class="stack" style="text-align:center">${homeTipHtml()}
     <div class="card stack" style="align-items:center;padding:24px 16px">${marble(entryOf(page) ? entryOf(page).marble : '蜜桃', 56)}<b class="qt" style="font-size:20px">${esc(okMsg.split('・')[0])}</b><span class="mut small">${esc(okMsg.split('・')[1] || '')}</span></div>
-    <button class="btn" data-write="${page}">想寫幾句？寫一個字就能拆盲盒</button>
+    <button class="btn" data-write="${page}">想寫幾句？留下紀錄給自己，還能拆一個盲盒</button>
     <div class="g2"><button class="btn2" data-go="jar">看我的糖罐</button><a class="btn2" href="${HOME}">回大廳</a></div></div>`);
   bindTip(); $$('[data-write]').forEach(b => b.addEventListener('click', () => startWrite(+b.dataset.write)));
+}
+/* 補撕完成：沒有盲盒，給那一頁的「今天的一句」；今天還沒撕就提醒 */
+function flowLate(page, okMsg, line, wrote) {
+  S.flow = () => flowLate(page, okMsg, line, wrote);
+  const e = entryOf(page), t = S.d.today, todayOpen = S.d.phase === 'dec' && !entryOf(t);
+  mount(`<div class="stack" style="text-align:center">${homeTipHtml()}<div class="okm">${esc(okMsg)}</div>
+    <div class="card stack" style="align-items:center;padding:22px 16px">${marble(e ? e.marble : '蜜桃', 56)}<b class="qt" style="font-size:19px">${esc((e ? e.marble : '') + '糖果放進罐子了')}</b>${wrote ? '<span class="mut small">寫下的話已經好好收著。</span>' : ''}</div>
+    <div class="lineq"><b>今天的一句</b><br><span>${esc(line || PAGE(page).l)}</span></div>
+    ${todayOpen ? `<div class="card stack" style="align-items:center"><b>今天的頁面撕了嗎？</b><span class="small mut">當天寫下紀錄，才拆得到盲盒。</span><button class="btn" data-go="today">去撕今天這頁</button></div>` : ''}
+    <div class="g2"><button class="btn2" data-go="jar">看我的糖罐</button><a class="btn2" href="${HOME}">回大廳</a></div></div>`);
+  bindTip();
 }
 /* 之後再寫或修改 */
 function startWrite(page) {
   S.flow = () => startWrite(page);
   const e = entryOf(page) || {}, cur = contentOf(e);
   mount(`<div class="stack"><div class="qcard" style="animation:none"><span class="cd">12/${String(page).padStart(2, '0')}・第 ${page} 頁</span><span class="talk">每天一次，和自己說說話</span>
-    <span class="qt">${esc(PAGE(page).q)}</span><span class="guide">${esc(PAGE(page).g)}</span>${writeBlock(cur, e.vis || '只給自己', !!e.box)}</div>
-    ${S.d.guest && !e.box ? '<p class="tiny mut">你是訪客：選「只給自己」只存在這支手機；選另外兩種才會上傳這一篇。</p>' : ''}
+    <span class="qt">${esc(PAGE(page).q)}</span><span class="guide">${esc(PAGE(page).g)}</span>${writeBlock(cur, e.vis || '只給自己', writeMode(page, e))}</div>
+    ${S.d.guest ? '<p class="tiny mut">你是訪客：寫的內容只存在這支手機。想放上心聲牆，要<button class="lnk" data-login style="min-height:auto">用 LINE 帳號遊玩</button>。</p>' : ''}
     ${e.wallStatus === '評估中' ? '<div class="card small"><b>這篇正在評估中</b><br>評估完成後就會出現在心聲牆上，通常 1–2 天內。</div>' : ''}
-    <button class="btn" id="send">${e.box ? '儲存' : '送出，拆一個盲盒'}</button>
+    <button class="btn" id="send">${writeMode(page, e) === 'box' ? '送出，拆一個盲盒' : e.chars ? '儲存' : '送出'}</button>
     <button class="lnk" style="align-self:center" id="skip">${e.chars ? '不改了' : '今天先不寫'}</button></div>`);
   const get = bindWrite();
   $('#skip').addEventListener('click', () => { S.flow = null; go('today'); });
@@ -880,7 +953,7 @@ function startWrite(page) {
 }
 async function save(page, content, vis, opt) {
   opt = opt || {}; const d = S.d, e = entryOf(page) || {};
-  if (!String(content).trim() && !e.box) return toast('寫一個字以上就能拆盲盒', 'err');
+  if (!String(content).trim() && !e.chars) return toast('還沒有寫字喔', 'err');
   const guestSelf = d.guest && vis === '只給自己';
   const btn = $('#send'); if (btn) btn.disabled = true;
   let r;
@@ -897,9 +970,11 @@ async function save(page, content, vis, opt) {
   if (r.collection) S.d.collection = r.collection;
   S.d.stats.written = S.d.entries.filter(x => x.chars > 0).length;
   (r.newTitles || []).forEach((t, i) => setTimeout(() => toast('解鎖新稱號：' + t.name), 2400 + i * 1500));
+  if (r.boxPending && !(S.d.pendingBoxes || []).includes(page)) S.d.pendingBoxes = (S.d.pendingBoxes || []).concat([page]);
   refresh();
-  if (r.box) return showBox(page, r, content, opt.okMsg);
+  if (r.boxPending) return showBox(page, r, content, opt.okMsg);
   if (r.blocked) return showBlocked(page, content, r.blocked);
+  if (opt.okMsg && r.late) return flowLate(page, opt.okMsg, r.line, !!content.trim());
   if (opt.okMsg) return flowDone(page, opt.okMsg);
   toast(r.review ? '已送出，這篇正在評估中' : '已儲存'); S.flow = null; go(S.view === 'today' ? 'today' : S.view);
 }
@@ -911,29 +986,79 @@ function agreement() {
     [{ l: '放上心聲牆', v: true, check: bg => { if ($('#agr', bg).checked) return true; $('#agre', bg).textContent = '請先勾選「我知道了」'; return false; } }, { l: '取消', v: false, c: 'btn2' }]);
 }
 
-/* 盲盒 */
+/* 盲盒：送出時結果就決定好了；盒子一陣一陣震動，點了才拆開 */
 function showBox(page, r, content, okMsg) {
   S.flow = () => showBox(page, r, content, okMsg);
-  const b = r.box, kind = b.kind, ticket = kind === 'ticket';
+  stopShake();
+  mount(`<div class="stack" style="text-align:center">${okMsg ? `<div class="okm">${esc(okMsg)}</div>` : `<div class="okm" style="background:#6B4A1E">${md(page)} 的盲盒</div>`}${homeTipHtml()}
+    <b class="qt" style="margin-top:6px" id="bt">今天的盲盒來了</b>
+    <button type="button" class="blind waiting" id="bl" aria-label="盲盒，點一下拆開"><span class="glow"></span><div class="candy"></div><div class="bx"></div><span class="seam"></span><div class="bl"></div></button>
+    <div id="tapw"><span class="tapl">點一下拆開</span><p class="tiny mut" style="margin-top:8px">沒拆就離開也沒關係，盲盒會留著等你</p></div>
+    <div id="res" style="display:none" class="stack"></div></div>`);
+  bindTip();
+  const bl = $('#bl');
+  startShake(bl);
+  let busy = false;
+  const open = async () => {
+    if (busy) return; busy = true; stopShake(); bl.classList.remove('waiting', 'glowonly');
+    let o; try { o = await api.call('calOpenBox', { page }); } catch (e) { busy = false; startShake(bl); return errToast(e); }
+    S.d.pendingBoxes = (S.d.pendingBoxes || []).filter(x => x !== page);
+    S.d.entries = S.d.entries.filter(x => x.page !== page).concat([o.entry]).sort((a, b) => a.page - b.page);
+    if (o.collection) S.d.collection = o.collection;
+    (o.newTitles || []).forEach((t, i) => setTimeout(() => toast('解鎖新稱號：' + t.name), 2400 + i * 1500));
+    S.flow = () => reveal(page, o, r, content, okMsg, true);
+    reveal(page, o, r, content, okMsg, false); refresh();
+  };
+  bl.addEventListener('click', open);
+}
+/* 一陣一陣：抖三下、停一下，一陣比一陣大力，每三陣跳一下；每陣手機輕震 */
+let shakeTimer = null;
+function stopShake() { clearTimeout(shakeTimer); shakeTimer = null; }
+function startShake(bl) {
+  if (reduceMotion()) { bl.classList.add('glowonly'); return; }
+  let n = 0; const seam = $('.seam', bl);
+  const burst = () => {
+    if (!document.body.contains(bl) || !bl.classList.contains('waiting')) return;
+    n++; const a = Math.min(4 + n * 1.6, 13), jump = n % 3 === 0;
+    U.vibrate(Math.min(18 + n * 6, 60));
+    bl.animate([{ transform: 'rotate(0)' }, { transform: `rotate(${-a}deg)` }, { transform: `rotate(${a}deg)` }, { transform: `rotate(${-a}deg)` }, { transform: `rotate(${a * .6}deg)` }, { transform: `rotate(${-a}deg)` }, { transform: 'rotate(0)' }], { duration: 620, easing: 'ease-in-out' });
+    if (jump) bl.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-22px)', offset: .4 }, { transform: 'translateY(0)', offset: .75 }, { transform: 'translateY(-5px)', offset: .88 }, { transform: 'translateY(0)' }], { duration: 560, delay: 640, easing: 'ease-out', composite: 'add' });
+    if (seam) seam.animate([{ opacity: .25 }, { opacity: Math.min(.5 + n * .1, 1) }, { opacity: .25 }], { duration: 620 });
+    shakeTimer = setTimeout(burst, jump ? 1500 : 1300);
+  };
+  shakeTimer = setTimeout(burst, 400);
+}
+function reveal(page, o, r, content, okMsg, instant) {
+  const b = o.box, kind = b.kind, ticket = kind === 'ticket';
   const col = S.d.collection || { cats: {} }, haveRare = Object.keys(col.cats || {}).filter(k => col.cats[k] > 0).length;
   const title = kind === 'empty' ? '打開是一張小紙條' : ticket ? '好幸運！拆到票券糖' : kind === 'gold' ? b.name : kind === 'rare' ? b.name : '抽到「' + b.name + '」';
   const badge = kind === 'rare' ? '<span class="badge b2">稀有・6 款之一</span>' : kind === 'gold' ? '<span class="badge b3">超稀有</span>' : '';
   const sub = kind === 'rare' ? `貓咪棒棒糖收集 ${haveRare} / 6・已放進你的糖罐` : kind === 'gold' ? '閃閃發亮的，已經放進你的糖罐' : kind === 'common' ? '已放進你的糖罐' : '';
   const art = kind === 'empty' ? sweet('空盒', 76) : sweet(b.name, kind === 'common' ? 76 : 96);
-  mount(`<div class="stack box-${kind}" style="text-align:center">${okMsg ? `<div class="okm">${esc(okMsg)}</div>` : ''}${homeTipHtml()}
-    <b class="qt" style="margin-top:6px">拆開看看…</b>
-    <div class="blind shaking" id="bl">${kind === 'rare' || kind === 'gold' ? '<span class="glow"></span>' : ''}${kind === 'gold' ? '<i class="sp s1">✦</i><i class="sp s2">✦</i><i class="sp s3">✧</i><i class="sp s4">✦</i>' : ''}<div class="candy">${art}</div><div class="bx"></div><div class="bl"></div></div>
-    <div id="res" style="opacity:0;transition:opacity .4s" class="stack">
-      ${badge ? `<span>${badge}</span>` : ''}<b class="qt" style="font-size:21px">${esc(title)}</b>${sub ? `<span class="mut small">${esc(sub)}</span>` : ''}
+  if (instant) {
+    mount(`<div class="stack" style="text-align:center">${okMsg ? `<div class="okm">${esc(okMsg)}</div>` : ''}<div class="blind opened" id="bl"><span class="glow"></span><div class="candy"></div><div class="bx"></div><span class="seam"></span><div class="bl"></div></div><div id="res" class="stack"></div></div>`);
+  }
+  const root = $('#bl').parentElement; root.classList.add('box-' + kind);
+  const bl = $('#bl'); $('.candy', bl).innerHTML = art;
+  if (kind === 'rare' || kind === 'gold') bl.querySelector('.glow').style.display = ''; else bl.querySelector('.glow').style.display = 'none';
+  if (kind === 'gold') bl.insertAdjacentHTML('afterbegin', '<i class="sp s1">✦</i><i class="sp s2">✦</i><i class="sp s3">✧</i><i class="sp s4">✦</i>');
+  const tw = $('#tapw'); if (tw) tw.remove(); const bt = $('#bt'); if (bt) bt.textContent = '拆開看看…';
+  const res = $('#res');
+  res.innerHTML = `${badge ? `<span>${badge}</span>` : ''}<b class="qt" style="font-size:21px">${esc(title)}</b>${sub ? `<span class="mut small">${esc(sub)}</span>` : ''}
       ${kind === 'empty' ? '<div class="lineq small">今天的糖果還在路上，明天再來拆一次。</div>' : ''}
-      ${ticket ? couponCard(b.coupon) + '<div class="warn small">請先下載券圖自己保存。預約時出示券號就能使用，一張券只能用一次。</div><button class="btn" data-dl>下載券圖</button>' : ''}
-      <div class="lineq"><b>今天的一句</b><br><span>${esc(r.line || PAGE(page).l)}</span></div>
+      ${ticket && b.coupon ? couponCard(b.coupon) + '<div class="warn small">請先下載券圖自己保存。預約時出示券號就能使用，一張券只能用一次。</div><button class="btn" data-dl>下載券圖</button>' : ''}
+      <div class="lineq"><b>今天的一句</b><br><span>${esc(o.line || r.line || PAGE(page).l)}</span></div>
       ${r.blocked ? '<button class="btn" data-blk>看看這篇為什麼沒放上牆</button>' : ''}
-      <div class="g2"><button class="btn2" data-go="jar">看我的糖罐</button><a class="btn2" href="${HOME}">回大廳</a></div></div></div>`);
+      <div class="g2"><button class="btn2" data-go="jar">看我的糖罐</button><a class="btn2" href="${HOME}">回大廳</a></div>`;
+  $$('[data-go]', res).forEach(x => x.addEventListener('click', () => go(x.dataset.go)));
   if (kind === 'gold') document.body.classList.add('goldbg');
-  bindTip();
-  setTimeout(() => { const bl = $('#bl'); if (bl) { bl.classList.remove('shaking'); bl.classList.add('opened'); U.vibrate(kind === 'gold' ? [60, 90, 60] : kind === 'rare' ? [40, 60, 40] : 40); } }, 950);
-  setTimeout(() => { const x = $('#res'); if (x) x.style.opacity = 1; }, 1400);
+  const show = () => { res.style.display = ''; res.style.opacity = 0; res.style.transition = 'opacity .4s'; requestAnimationFrame(() => { res.style.opacity = 1; }); };
+  if (instant) { bl.classList.add('opened'); show(); }
+  else {
+    bl.classList.add('shaking');
+    setTimeout(() => { bl.classList.remove('shaking'); bl.classList.add('opened'); U.vibrate(kind === 'gold' ? [60, 90, 60] : kind === 'rare' ? [40, 60, 40] : 40); }, 900);
+    setTimeout(show, 1350);
+  }
   const dl = $('[data-dl]'); if (dl) dl.addEventListener('click', () => couponImage(b.coupon));
   const bk = $('[data-blk]'); if (bk) bk.addEventListener('click', () => showBlocked(page, content, r.blocked));
 }
@@ -974,13 +1099,12 @@ function showBlocked(page, content, b) {
     <div class="card"><span class="tiny mut">你寫的內容</span><div style="white-space:pre-wrap">${hl(content, b.hits)}</div></div>
     <span class="mut small">你可以：</span>
     ${unsafe ? '<button class="btn" data-a="edit">刪掉標黃色的部分再放上牆</button>' : '<button class="btn" data-a="self">留給自己（只給自己）</button>'}
-    <button class="btn2" data-a="win">改成開一扇小窗</button>
     ${unsafe ? '<button class="btn2" data-a="self">改成只給自己</button>' : '<button class="btn2" data-a="edit">修改後再放上牆</button><button class="lnk" style="align-self:center" data-a="retry">再放一次試試</button>'}
-    <span class="tiny mut" style="text-align:center">這一頁已經好好保存，糖果也照樣能拆。</span></div>`);
+    <span class="tiny mut" style="text-align:center">這一頁已經好好保存${entryOf(page) && (entryOf(page).boxPending || entryOf(page).box) ? '，盲盒也照樣能拆' : ''}。</span></div>`);
   $$('[data-a]').forEach(btn => btn.addEventListener('click', async () => {
     const a = btn.dataset.a;
     if (a === 'edit') { const e = entryOf(page); if (e) e.vis = '放上心聲牆'; S.d.entries = S.d.entries.slice(); return startWrite(page); }
-    if (a === 'self' || a === 'win') return save(page, content, a === 'self' ? '只給自己' : '開一扇小窗');
+    if (a === 'self') return save(page, content, '只給自己');
     if (a === 'retry') {
       try { const r = await api.call('calRetryWall', { page, content }); S.d.entries = S.d.entries.filter(x => x.page !== page).concat([r.entry]).sort((x, y) => x.page - y.page); Local.del(page); }
       catch (e) { return errToast(e); }
@@ -999,7 +1123,7 @@ async function openEntry(page) {
       ${e.miaWhisper ? `<p style="font-family:var(--serif);font-size:15px;color:#3E352C;line-height:1.8;margin-bottom:10px">${esc(e.miaWhisper)}</p>` : ''}<p style="text-align:right;font-size:13px;color:#8A4A39;font-weight:700">— Mia</p></div>
     <div class="card"><b class="small">回一張貼紙給 Mia</b><div class="sgrid" style="margin-top:8px">${S.d.stickers.map(s => `<button class="stk ${e.playerSticker === s ? 'on' : ''}" data-rs="${esc(s)}" aria-pressed="${e.playerSticker === s}">${stkIcon(s)}${esc(s)}</button>`).join('')}</div><p class="tiny mut" style="margin-top:6px">不用打字，貼一張就好。「看見了」＝讀到了、沒有特別想說的</p></div>` : '';
   const wallNote = e.vis === '放上心聲牆' && e.wallStatus === '已收下' ? '<div class="card small" style="background:#F5F6F8">這篇暫時沒有放在心聲牆上，內容仍然好好留在你的糖罐裡。</div>' : e.wallStatus === '評估中' ? '<div class="card small" style="background:#F5F6F8">這篇正在評估中，評估完成後就會出現在心聲牆上。</div>' : '';
-  await modal(hasW ? '小窗邊的悄悄話' : '12/' + String(page).padStart(2, '0') + ' 的這一頁', `
+  await modal(hasW ? 'Mia 的悄悄話' : '12/' + String(page).padStart(2, '0') + ' 的這一頁', `
     <div class="card" style="gap:2px"><span class="tiny mut">12/${String(page).padStart(2, '0')}・${esc(PAGE(page).q)}</span><div style="white-space:pre-wrap;margin-top:4px">${content ? esc(content) : '<span class="mut">（這一頁沒有寫字）</span>'}</div>
       <div class="chips" style="margin-top:8px">${e.box && rarity(e.box) !== 'empty' ? `<span class="chip g">${esc(boxName(e.box))}</span>` : ''}${e.vis ? `<span class="tag me">${esc(e.vis)}</span>` : ''}${e.vis === '放上心聲牆' && e.stickerTotal ? `<span class="chip">收到貼紙 ${e.stickerTotal}</span>` : ''}${e.tear === '補撕' ? '<span class="tag">補撕</span>' : ''}</div></div>
     ${wallNote}${paper}${r.entry.line ? `<div class="lineq small"><b>今天的一句</b><br>${esc(r.entry.line)}</div>` : ''}`,
@@ -1039,13 +1163,13 @@ function viewJar() {
       <p class="tiny mut" style="text-align:center">點糖果看那天寫的內容；點盲盒小物看哪一天抽到</p>
       <div class="stat3"><div><span class="tiny mut">撕了</span><b>${d.stats.torn}</b><span class="tiny mut">/ 31 頁</span></div><div><span class="tiny mut">寫了</span><b>${d.stats.written}</b><span class="tiny mut">篇</span></div><div><span class="tiny mut">連續</span><b>${d.stats.streak}</b><span class="tiny mut">天</span></div></div>
       ${d.coupons.length ? `<div class="card stack"><b class="small">我的折抵券</b>${d.coupons.map(cp => couponCard(cp) + `<div class="g2"><span class="tag ${cp.status === '未使用' ? 'me' : ''}" style="justify-self:start;align-self:center">${esc(cp.status)}</span><button class="btn2" data-cp="${esc(cp.code)}">下載券圖</button></div>`).join('')}</div>` : ''}
-      <button class="btn2" data-go="calendar">看 31 天月曆・補撕</button>`;
+      <button class="btn2" data-go="calendar">${d.phase === 'dec' ? '看 31 天月曆・補撕' : '看 31 天月曆'}</button>`;
   }
   mount(`<div class="stack">
     ${unread.length ? `<button class="env" style="align-self:flex-start" data-open="${unread[0].page}">${envIcon}你有 ${unread.length} 則悄悄話</button>` : ''}
-    ${tabs}${body}
+    ${pendHtml()}${tabs}${body}
     ${d.guest ? '<div class="notice"><span>你目前是訪客，糖罐只存在這支手機。</span><button data-login>用 LINE 帳號保存</button></div>' : ''}</div>`);
-  $$('[data-tab]').forEach(b => b.addEventListener('click', () => { S.jarTab = b.dataset.tab; viewJar(); }));
+  $$('[data-tab]').forEach(b => b.addEventListener('click', () => { S.jarTab = b.dataset.tab; viewJar(); })); bindPend();
   $$('[data-open]').forEach(b => b.addEventListener('click', () => openEntry(+b.dataset.open)));
   $$('[data-when]').forEach(b => b.addEventListener('click', () => tipAt(b, b.dataset.when)));
   $$('[data-cp]').forEach(b => b.addEventListener('click', () => couponImage(d.coupons.find(x => x.code === b.dataset.cp))));
@@ -1059,13 +1183,14 @@ function viewCalendar() {
     const e = entryOf(p);
     if (e) cells += `<button class="c ${e.chars > 0 ? 'w' : ''}" data-open="${p}" aria-label="12/${p} 已撕${e.chars ? '，有寫' : ''}"><b>${p}</b>${marble(e.marble, 18)}${e.tear === '補撕' ? '<em>補</em>' : ''}</button>`;
     else if (p === t && !jan) cells += `<button class="c t" data-today aria-label="12/${p} 今天"><b>${p}</b><em>今天</em></button>`;
-    else if (p < t || jan) cells += `<button class="c x" data-miss="${p}" aria-label="12/${p} 錯過，可補撕"><b>${p}</b><em>可補撕</em></button>`;
+    else if (jan) cells += `<span class="c f" aria-label="12/${p} 沒有撕"><b>${p}</b></span>`;
+    else if (p < t) cells += `<button class="c x" data-miss="${p}" aria-label="12/${p} 錯過，可補撕"><b>${p}</b><em>可補撕</em></button>`;
     else cells += `<button class="c f" data-future="${p}" aria-label="12/${p} 還沒到"><b>${p}</b></button>`;
   }
   mount(`<div class="stack"><div style="display:flex;justify-content:space-between;align-items:center"><b class="qt" style="font-size:19px">2026 年 12 月</b><span class="mut small">${d.stats.torn} / 31</span></div>
     <div class="cal"><span class="wd">日</span><span class="wd">一</span><span class="wd">二</span><span class="wd">三</span><span class="wd">四</span><span class="wd">五</span><span class="wd">六</span>${cells}</div>
-    <div class="lg"><span><i class="sw" style="background:var(--soft);border:1px solid #F0C8B6"></i>撕了也寫了</span><span><i class="sw" style="background:#fff;border:1px solid #EFE2D9"></i>只撕頁</span><span><i class="sw" style="border:1.5px dashed var(--primary)"></i>錯過，可補撕</span><span><i class="sw" style="border:2px solid var(--primary)"></i>今天</span></div>
-    <div id="pick"></div><p class="tiny mut">補撕一樣放糖果、一樣能寫，只是不算進「連續天數」。錯過的頁可以補到 1/31。</p></div>`);
+    <div class="lg"><span><i class="sw" style="background:var(--soft);border:1px solid #F0C8B6"></i>撕了也寫了</span><span><i class="sw" style="background:#fff;border:1px solid #EFE2D9"></i>只撕頁</span>${jan ? '' : '<span><i class="sw" style="border:1.5px dashed var(--primary)"></i>錯過，可補撕</span><span><i class="sw" style="border:2px solid var(--primary)"></i>今天</span>'}</div>
+    <div id="pick"></div><p class="tiny mut">${jan ? '十二月的頁面只能在十二月內撕；寫過的頁面點開就能看、能修改。' : '補撕一樣放糖果、一樣能寫，只是不算進「連續天數」，也沒有盲盒。十二月的頁面只能在 12/31 前補撕。'}</p></div>`);
   $$('[data-open]').forEach(b => b.addEventListener('click', () => openEntry(+b.dataset.open)));
   $$('[data-today]').forEach(b => b.addEventListener('click', () => go('today')));
   $$('[data-future]').forEach(b => b.addEventListener('click', () => toast('12/' + b.dataset.future + ' 再見')));
@@ -1082,9 +1207,11 @@ async function viewWall(filter) {
   mount('<div class="spin" role="status"><i></i><span class="sr">載入中</span></div>');
   let r; try { r = await api.call('calWall', { filter }); } catch (e) { return mount(`<div class="card">${esc(e.message)}</div>`); }
   if (r.closed) {
-    return mount(`<div class="stack"><div class="card stack" style="align-items:center;text-align:center;padding:28px 16px"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+    const moon = '<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
+    if (r.sealed) return mount(`<div class="stack"><div class="card stack" style="align-items:center;text-align:center;padding:28px 16px">${moon}<b class="qt" style="font-size:18px">心聲牆已經收起來了</b><span class="mut">謝謝大家這兩個月願意被看見的心情。</span></div></div>`);
+    return mount(`<div class="stack"><div class="card stack" style="align-items:center;text-align:center;padding:28px 16px">${moon}
       <b class="qt" style="font-size:18px">心聲牆暫時休息中</b><span class="mut">牆上的心情都好好收著，休息完就會回來。</span></div>
-      <div class="card"><b class="small">今天想寫的話，一樣可以留下</b><p class="small">選「只給自己」或「開一扇小窗」，糖果照樣能拆。</p></div><button class="btn" data-go="today">去撕今天這頁</button></div>`);
+      <div class="card"><b class="small">今天想寫的話，一樣可以留下</b><p class="small">留下紀錄給自己，還能拆一個盲盒。</p></div><button class="btn" data-go="today">去撕今天這頁</button></div>`);
   }
   const f = (k, l) => `<button class="fbtn ${filter === k ? 'on' : ''}" data-f="${k}" aria-pressed="${filter === k}">${l}</button>`;
   mount(`<div class="stack"><div style="display:flex;justify-content:space-between;align-items:center"><b class="qt" style="font-size:19px">大家的年末</b><button class="lnk" data-rules>小約定</button></div>
@@ -1093,7 +1220,8 @@ async function viewWall(filter) {
     ${r.items.length ? r.items.map(it => `<div class="wall" data-id="${esc(it.id)}"><span class="tiny mut">12/${String(it.page).padStart(2, '0')}・${esc(it.q)}</span><span style="white-space:pre-wrap">${esc(it.content)}</span>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><span class="chips">${Object.keys(it.stickers).filter(k => it.stickers[k] > 0).map(k => `<span class="chip">${esc(k)} ${it.stickers[k]}</span>`).join('') || '<span class="tiny mut">還沒有貼紙</span>'}</span>${it.mine && it.miaReplied ? '<span class="chip g">Mia 回應了</span>' : ''}</div>
       ${it.mine ? (it.miaReplied ? `<button class="lnk" style="align-self:flex-start;min-height:32px" data-mine="${it.page}">這是你寫的・點開看回應</button>` : '<span class="tiny mut">這是你寫的</span>') : `<div style="display:grid;grid-template-columns:1fr auto;gap:8px"><button class="btn2" data-stk="${esc(it.id)}">${it.mySticker ? '已送「' + esc(it.mySticker) + '」・換一張' : '送一張貼紙'}</button><button class="btn2" style="border-color:#C9BFB5;color:#6E6159" data-rep="${esc(it.id)}" ${it.reported ? 'disabled' : ''}>${it.reported ? '已回報' : '回報'}</button></div>`}</div>`).join('')
-      : '<div class="card mut small">這裡還沒有內容。寫紀錄時選「放上心聲牆」，就會匿名出現在這裡。</div>'}</div>`);
+      : '<div class="card mut small">這裡還沒有內容。寫紀錄時選「放上心聲牆」，就會匿名出現在這裡。</div>'}
+    ${S.d && S.d.guest ? '<div class="notice"><span>想把自己的心情放上牆，要用 LINE 帳號遊玩。</span><button data-login>用 LINE 帳號</button></div>' : ''}</div>`);
   $$('[data-f]').forEach(b => b.addEventListener('click', () => viewWall(b.dataset.f)));
   $$('[data-mine]').forEach(b => b.addEventListener('click', () => openEntry(+b.dataset.mine)));
   $('[data-rules]').addEventListener('click', () => modal('心聲牆的小約定', `<div class="stack" style="gap:8px">${['不放自己或別人的電話、LINE ID、地址、網址等個人資料', '不罵人、不騷擾、不指名道姓批評任何人', '不廣告、不推銷、不拉人加群組', '不放違法、色情或威脅別人的內容', '抱怨、氣話和針對人的負面話，留給自己寫、自己看就好'].map((t, i) => `<div class="rule"><b>${i + 1}</b><span>${t}</span></div>`).join('')}</div>`));
